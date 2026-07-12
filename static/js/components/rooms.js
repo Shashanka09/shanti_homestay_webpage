@@ -1,0 +1,425 @@
+import { fetchRooms, createBooking } from "../api.js";
+
+export function renderRoomsPage(container, state = {}) {
+    container.innerHTML = `
+        <div class="main-content">
+            <div class="section-container">
+                <div class="section-header">
+                    <span class="section-subtitle">Luxurious Sanctuaries</span>
+                    <h1 class="section-title">Our Rooms & Cottages</h1>
+                    <p style="color: var(--color-text-muted); max-width: 600px; margin: 1rem auto 0 auto;">
+                        Each room is designed with traditional Himalayan cedar-wood craftsmanship, offering panoramic vistas of the sacred peaks and modern premium comforts.
+                    </p>
+                </div>
+
+                <!-- Live Search Widget -->
+                <div class="glass-panel" style="padding: 2rem; margin-bottom: 4rem;" id="rooms-search-panel">
+                    <h3 style="margin-bottom: 1.5rem; font-family: var(--font-body); font-size: 1.25rem;">Check Availability & Dynamic Rates</h3>
+                    <form class="search-form" id="rooms-search-form">
+                        <div class="form-group">
+                            <label for="search-checkin">Check-In Date</label>
+                            <input type="date" id="search-checkin" class="form-control" required min="${new Date().toISOString().split('T')[0]}">
+                        </div>
+                        <div class="form-group">
+                            <label for="search-checkout">Check-Out Date</label>
+                            <input type="date" id="search-checkout" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="search-guests">Guests</label>
+                            <select id="search-guests" class="form-control">
+                                <option value="1">1 Adult</option>
+                                <option value="2">2 Adults</option>
+                                <option value="3">3 Guests</option>
+                                <option value="4">4 Guests</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary" id="search-btn" style="width: 100%; height: 46px; margin-bottom: 2px;">Check Rates</button>
+                    </form>
+                </div>
+
+                <!-- Rooms List -->
+                <div class="rooms-grid" id="rooms-list-container">
+                    <div class="loader-container">
+                        <div class="shanti-spinner"></div>
+                        <p>Scanning room availability...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Modal -->
+        <div class="booking-modal-overlay hidden" id="booking-modal">
+            <div class="glass-panel booking-modal-content">
+                <button class="modal-close" id="modal-close-btn">&times;</button>
+                <div id="modal-step-form">
+                    <h2 class="modal-heading" id="modal-room-name">Book Kinner Kailash Suite</h2>
+                    <p class="modal-subheading" id="modal-stay-dates">Dates: Aug 15, 2026 - Aug 20, 2026 (5 Nights)</p>
+                    
+                    <form id="booking-submission-form" style="margin-top: 1.5rem;">
+                        <div class="form-group">
+                            <label for="guest-name">Full Name</label>
+                            <input type="text" id="guest-name" class="form-control" placeholder="Aarav Sharma" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="guest-email">Email Address</label>
+                            <input type="email" id="guest-email" class="form-control" placeholder="aarav@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="guest-phone">Phone Number</label>
+                            <input type="tel" id="guest-phone" class="form-control" placeholder="+91 98765 43210" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="special-requests">Special Requests / Meal Preferences</label>
+                            <textarea id="special-requests" class="form-control" rows="3" placeholder="Let us know if you require tax pickup from Reckong Peo, extra heaters, or local food options..."></textarea>
+                        </div>
+                        
+                        <div class="modal-pricing-box glass-panel" style="padding: 1rem; margin: 1.5rem 0; background: rgba(0,0,0,0.2);">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--color-text-muted);">
+                                <span>Calculated stay rate:</span>
+                                <span id="modal-stay-price-breakdown">₹7,500 x 5 nights</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 1.2rem; margin-top: 0.5rem; color: var(--accent-cyan);">
+                                <span>Grand Total (GST Incl.):</span>
+                                <span id="modal-grand-total">₹37,500</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="width: 100%; font-size: 1.1rem; padding: 1rem;">
+                            Proceed to Premium Payment
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Simulated Payment Step -->
+                <div id="modal-step-payment" class="hidden" style="text-align: center; padding: 2rem 0;">
+                    <div class="shanti-spinner" style="margin: 0 auto 2rem auto; width: 60px; height: 60px;"></div>
+                    <h2 style="font-family: var(--font-heading);">Securing Your Sanctuary</h2>
+                    <p style="color: var(--color-text-muted); margin-top: 0.5rem;">Simulating high-fidelity premium transaction verification (Stripe / Razorpay abstraction layers)...</p>
+                    <div class="glass-panel" style="max-width: 320px; margin: 2rem auto; padding: 1.5rem; text-align: left; background: rgba(255,255,255,0.02);">
+                        <p style="font-size: 0.8rem; text-transform: uppercase; color: var(--color-text-muted);">Secure Checkout</p>
+                        <p style="font-size: 1.1rem; font-weight: 600; color: var(--accent-amber); margin-top: 0.5rem;">Shanti Home Stay, Kalpa</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;" id="payment-modal-total">Amount: ₹37,500</p>
+                    </div>
+                </div>
+
+                <!-- Success Confirmation Step -->
+                <div id="modal-step-success" class="hidden" style="text-align: center; padding: 1.5rem 0;">
+                    <div style="font-size: 4rem; color: var(--accent-green); margin-bottom: 1rem;">✨</div>
+                    <h2 style="font-family: var(--font-heading); color: var(--accent-green);">Booking Confirmed!</h2>
+                    <p style="color: var(--color-text-muted); margin-top: 0.5rem;">Your stay voucher has been processed and sent to your email.</p>
+                    
+                    <div class="glass-panel" style="margin: 2rem 0; padding: 1.5rem; text-align: left; font-size: 0.95rem; background: rgba(0,229,255,0.03);">
+                        <p><strong>Booking ID:</strong> <span id="success-booking-id" style="color: var(--accent-cyan); font-weight: 700;">SHANTI-X839</span></p>
+                        <p><strong>Room:</strong> <span id="success-room-name">Kinner Kailash Suite</span></p>
+                        <p><strong>Check-In:</strong> <span id="success-check-in">2026-08-15</span></p>
+                        <p><strong>Check-Out:</strong> <span id="success-check-out">2026-08-20</span></p>
+                        <p><strong>Total Paid:</strong> <span id="success-price" style="color: var(--accent-amber); font-weight: 700;">₹37,500</span></p>
+                    </div>
+                    
+                    <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 2rem;">
+                        We look forward to hosting you in Kalpa. A home host will contact you shortly to coordinate arrivals.
+                    </p>
+                    
+                    <button class="btn-primary" id="success-done-btn" style="width: 100%;">
+                        Return to Homepage
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            /* Modal Styles */
+            .booking-modal-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(3, 7, 18, 0.85);
+                z-index: 2000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                backdrop-filter: blur(8px);
+                transition: var(--transition-smooth);
+            }
+            .booking-modal-overlay.hidden {
+                opacity: 0;
+                pointer-events: none;
+            }
+            .booking-modal-content {
+                width: 90%;
+                max-width: 580px;
+                padding: 2.5rem;
+                position: relative;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+            .modal-close {
+                position: absolute;
+                top: 1rem;
+                right: 1.5rem;
+                background: none;
+                border: none;
+                font-size: 2rem;
+                color: var(--color-text-muted);
+                cursor: pointer;
+            }
+            .modal-close:hover {
+                color: var(--accent-magenta);
+            }
+            .modal-heading {
+                font-size: 1.8rem;
+                margin-bottom: 0.25rem;
+            }
+            .modal-subheading {
+                font-size: 0.9rem;
+                color: var(--color-text-muted);
+            }
+        </style>
+    `;
+
+    // Core variables
+    const checkinInput = document.getElementById("search-checkin");
+    const checkoutInput = document.getElementById("search-checkout");
+    const guestsSelect = document.getElementById("search-guests");
+    const searchForm = document.getElementById("rooms-search-form");
+    const roomsList = document.getElementById("rooms-list-container");
+    
+    const modal = document.getElementById("booking-modal");
+    const closeBtn = document.getElementById("modal-close-btn");
+    const bookingForm = document.getElementById("booking-submission-form");
+    const stepForm = document.getElementById("modal-step-form");
+    const stepPayment = document.getElementById("modal-step-payment");
+    const stepSuccess = document.getElementById("modal-step-success");
+    const successDoneBtn = document.getElementById("success-done-btn");
+
+    let currentSelectedRoom = null;
+    let searchParams = {
+        checkIn: state.checkIn || "",
+        checkOut: state.checkOut || "",
+        guests: state.guests || 1
+    };
+
+    // Pre-populate search params if provided
+    if (searchParams.checkIn) {
+        checkinInput.value = searchParams.checkIn;
+        checkoutInput.min = searchParams.checkIn;
+    }
+    if (searchParams.checkOut) {
+        checkoutInput.value = searchParams.checkOut;
+    }
+    if (searchParams.guests) {
+        guestsSelect.value = searchParams.guests;
+    }
+
+    // Min check-out restriction
+    checkinInput.addEventListener("change", (e) => {
+        const checkinVal = e.target.value;
+        if (checkinVal) {
+            const minCheckout = new Date(checkinVal);
+            minCheckout.setDate(minCheckout.getDate() + 1);
+            checkoutInput.min = minCheckout.toISOString().split("T")[0];
+            if (checkoutInput.value && checkoutInput.value < checkoutInput.min) {
+                checkoutInput.value = checkoutInput.min;
+            }
+        }
+    });
+
+    // Load rooms
+    async function loadRoomsList() {
+        roomsList.innerHTML = `
+            <div class="loader-container">
+                <div class="shanti-spinner"></div>
+                <p>Scanning room availability...</p>
+            </div>
+        `;
+        try {
+            const rooms = await fetchRooms(searchParams.checkIn, searchParams.checkOut);
+            
+            if (rooms.length === 0) {
+                roomsList.innerHTML = `<p style="text-align: center; color: var(--color-text-muted);">No rooms found.</p>`;
+                return;
+            }
+
+            roomsList.innerHTML = rooms.map(room => {
+                const totalNights = searchParams.checkIn && searchParams.checkOut ? 
+                    Math.ceil((new Date(searchParams.checkOut) - new Date(searchParams.checkIn)) / (1000 * 60 * 60 * 24)) : 0;
+                
+                const showPrice = totalNights > 0 ? room.calculated_price : room.base_price;
+                const priceLabel = totalNights > 0 ? `Total for ${totalNights} Nights` : "Base Rate / Night";
+                
+                const isBtnDisabled = !room.available;
+                const btnText = room.available ? (totalNights > 0 ? "Reserve Now" : "Check Rates") : "Unavailable";
+                
+                // Simulated Unsplash place-holding classes
+                let placeholderClass = "suite-placeholder";
+                if (room.id === "room-2") placeholderClass = "deodar-placeholder";
+                if (room.id === "room-3") placeholderClass = "orchard-placeholder";
+
+                return `
+                    <div class="glass-panel glass-panel-hover room-card" id="card-${room.id}">
+                        <div class="room-image-wrapper">
+                            <div class="room-img-placeholder ${placeholderClass}">
+                                <h3 style="z-index: 2;">${room.name}</h3>
+                            </div>
+                            <span class="room-badge">${room.view_type}</span>
+                        </div>
+                        <div class="room-info">
+                            <h3 class="room-card-title">${room.name}</h3>
+                            <div class="room-meta">
+                                <span>👤 Up to ${room.capacity} Guests</span>
+                                <span>🛏️ ${room.bed_type}</span>
+                            </div>
+                            <p class="room-desc">${room.description}</p>
+                            <div class="room-amenities-tags">
+                                ${room.amenities.map(a => `<span class="amenity-tag">${a}</span>`).join("")}
+                            </div>
+                            <div class="room-footer">
+                                <div class="room-price-info">
+                                    <span class="price-label">${priceLabel}</span>
+                                    <span class="price-amount">₹${showPrice.toLocaleString("en-IN")}</span>
+                                </div>
+                                <button class="btn-primary select-room-btn" 
+                                    data-id="${room.id}" 
+                                    data-name="${room.name}"
+                                    data-price="${room.calculated_price}" 
+                                    data-base="${room.base_price}"
+                                    ${isBtnDisabled ? 'disabled style="background: rgba(255,255,255,0.05); cursor: not-allowed; box-shadow:none; color: var(--color-text-muted); border: 1px solid var(--glass-border);"' : ''}>
+                                    ${btnText}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // Attach event listeners to buttons
+            document.querySelectorAll(".select-room-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const roomId = btn.getAttribute("data-id");
+                    const roomName = btn.getAttribute("data-name");
+                    const calcPrice = parseInt(btn.getAttribute("data-price"));
+                    const basePrice = parseInt(btn.getAttribute("data-base"));
+                    
+                    if (!searchParams.checkIn || !searchParams.checkOut) {
+                        // If no dates, scroll back to search panel and highlight inputs
+                        document.getElementById("rooms-search-panel").scrollIntoView({ behavior: "smooth" });
+                        checkinInput.focus();
+                        return;
+                    }
+                    
+                    currentSelectedRoom = { id: roomId, name: roomName, calculated_price: calcPrice, base_price: basePrice };
+                    openBookingModal();
+                });
+            });
+
+        } catch (err) {
+            roomsList.innerHTML = `<p style="color: var(--accent-magenta); text-align: center;">Error loading room list: ${err.message}</p>`;
+        }
+    }
+
+    // Trigger initial load
+    loadRoomsList();
+
+    // Handle search form
+    searchForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        searchParams.checkIn = checkinInput.value;
+        searchParams.checkOut = checkoutInput.value;
+        searchParams.guests = parseInt(guestsSelect.value);
+        loadRoomsList();
+    });
+
+    // Modal Control functions
+    function openBookingModal() {
+        if (!currentSelectedRoom) return;
+        
+        const totalNights = Math.ceil((new Date(searchParams.checkOut) - new Date(searchParams.checkIn)) / (1000 * 60 * 60 * 24));
+        
+        document.getElementById("modal-room-name").innerText = `Book ${currentSelectedRoom.name}`;
+        
+        const dateOptions = { month: 'short', day: 'numeric', year: 'numeric' };
+        const formattedIn = new Date(searchParams.checkIn).toLocaleDateString("en-US", dateOptions);
+        const formattedOut = new Date(searchParams.checkOut).toLocaleDateString("en-US", dateOptions);
+        
+        document.getElementById("modal-stay-dates").innerText = `Dates: ${formattedIn} - ${formattedOut} (${totalNights} ${totalNights === 1 ? 'Night' : 'Nights'})`;
+        
+        const nightRate = Math.round(currentSelectedRoom.calculated_price / totalNights);
+        document.getElementById("modal-stay-price-breakdown").innerText = `₹${nightRate.toLocaleString("en-IN")} x ${totalNights} nights`;
+        document.getElementById("modal-grand-total").innerText = `₹${currentSelectedRoom.calculated_price.toLocaleString("en-IN")}`;
+        
+        // Show step-1, hide others
+        stepForm.classList.remove("hidden");
+        stepPayment.classList.add("hidden");
+        stepSuccess.classList.add("hidden");
+        
+        modal.classList.remove("hidden");
+    }
+
+    function closeModal() {
+        modal.classList.add("hidden");
+    }
+
+    closeBtn.addEventListener("click", closeModal);
+    window.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+    });
+
+    // Handle Booking Form submission
+    bookingForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        const guestName = document.getElementById("guest-name").value;
+        const guestEmail = document.getElementById("guest-email").value;
+        const guestPhone = document.getElementById("guest-phone").value;
+        const specialRequests = document.getElementById("special-requests").value;
+        
+        // Switch to payment stage
+        stepForm.classList.add("hidden");
+        stepPayment.classList.remove("hidden");
+        document.getElementById("payment-modal-total").innerText = `Amount: ₹${currentSelectedRoom.calculated_price.toLocaleString("en-IN")}`;
+        
+        // Simulate premium payment latency
+        setTimeout(async () => {
+            try {
+                const booking = await createBooking({
+                    room_id: currentSelectedRoom.id,
+                    guest_name: guestName,
+                    guest_email: guestEmail,
+                    guest_phone: guestPhone,
+                    check_in: searchParams.checkIn,
+                    check_out: searchParams.checkOut,
+                    total_price: currentSelectedRoom.calculated_price,
+                    special_requests: specialRequests
+                });
+                
+                // Show Success Screen
+                document.getElementById("success-booking-id").innerText = booking.id;
+                document.getElementById("success-room-name").innerText = currentSelectedRoom.name;
+                
+                const dateOptions = { month: 'short', day: 'numeric', year: 'numeric' };
+                document.getElementById("success-check-in").innerText = new Date(booking.check_in).toLocaleDateString("en-US", dateOptions);
+                document.getElementById("success-check-out").innerText = new Date(booking.check_out).toLocaleDateString("en-US", dateOptions);
+                document.getElementById("success-price").innerText = `₹${booking.total_price.toLocaleString("en-IN")}`;
+                
+                stepPayment.classList.add("hidden");
+                stepSuccess.classList.remove("hidden");
+                
+            } catch (err) {
+                // If double booking or overlap occurred, alert user and return
+                alert(`Reservation Error: ${err.message}`);
+                stepPayment.classList.add("hidden");
+                stepForm.classList.remove("hidden");
+            }
+        }, 3000);
+    });
+
+    // Done redirect
+    successDoneBtn.addEventListener("click", () => {
+        closeModal();
+        window.history.pushState({}, "", "/");
+        // Dispatch popstate event to trigger router reload
+        window.dispatchEvent(new Event("popstate"));
+    });
+}

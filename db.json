@@ -1,0 +1,179 @@
+{
+    "rooms": [
+        {
+            "id": "room-1",
+            "name": "Kinner Kailash Suite",
+            "description": "Our signature luxury suite features hand-carved Kinnauri cedar-wood panels, a private wrap-around balcony facing the sacred Kinner Kailash peak, a cozy heated lounge, and traditional wool throws to keep you warm as the sun sets.",
+            "base_price": 7500,
+            "capacity": 3,
+            "bed_type": "King Size Extra-Comfort",
+            "view_type": "Kinner Kailash Range & Pine Forest",
+            "amenities": [
+                "Private Balcony",
+                "Smart Room Heater",
+                "Complimentary Kinnauri Tea",
+                "High-speed Wi-Fi (100Mbps)",
+                "Premium Bath Products",
+                "En-suite Bath with Geyser"
+            ],
+            "images": [
+                "kinner_kailash_suite_1.webp"
+            ]
+        },
+        {
+            "id": "room-2",
+            "name": "Deodar Forest View Room",
+            "description": "Wake up to the whisper of ancient Deodars. This room offers premium bedding, large viewing windows, clean Himalayan air, a beautiful writing desk, and a peaceful environment perfect for long stays and creative sessions.",
+            "base_price": 4500,
+            "capacity": 2,
+            "bed_type": "Queen Size Comfort",
+            "view_type": "Deodar Pine Forest & Village Valleys",
+            "amenities": [
+                "Large View Window",
+                "Electric Heating Pad",
+                "Wi-Fi (100Mbps)",
+                "Study Desk",
+                "Geyser Hot Water",
+                "Organic Tea Station"
+            ],
+            "images": [
+                "deodar_view_room_1.webp"
+            ]
+        },
+        {
+            "id": "room-3",
+            "name": "Apple Orchard Cottage",
+            "description": "A semi-detached stone and wood cottage nestled right in our organic apple orchards. Features an authentic traditional wood fire oven (tandoor) for warm evenings, an outdoor seating patio, and ample space for families.",
+            "base_price": 6000,
+            "capacity": 4,
+            "bed_type": "King Bed + Twin Daybed",
+            "view_type": "Apple Orchards & Greater Himalayas",
+            "amenities": [
+                "Traditional Wood Tandoor Heater",
+                "Private Orchard Patio",
+                "Family Seating Area",
+                "Wi-Fi (100Mbps)",
+                "Modern Bathroom",
+                "Fresh Orchard Cider Welcome Drink"
+            ],
+            "images": [
+                "apple_orchard_cottage_1.webp"
+            ]
+        }
+    ],
+    "bookings": [
+        {
+            "id": "b-1",
+            "room_id": "room-1",
+            "guest_name": "Aarav Sharma",
+            "guest_email": "aarav.sharma@example.com",
+            "guest_phone": "+91 98765 43210",
+            "check_in": "2026-08-15",
+            "check_out": "2026-08-20",
+            "total_price": 37500,
+            "status": "confirmed",
+            "special_requests": "Need high-speed Wi-Fi check, and would love a bonfire one evening.",
+            "created_at": "2026-07-10T14:30:00"
+        }
+    ],
+    "pricing_rules": [
+        {
+            "id": "pr-1",
+            "room_id": "room-1",
+            "start_date": "2026-11-01",
+            "end_date": "2026-12-31",
+            "dynamic_price": 8500,
+            "description": "Winter snowfall season dynamic pricing rate"
+        }
+    ],
+    "testimonials": [
+        {
+            "id": "t-1",
+            "guest_name": "Sarah Jenkins",
+            "rating": 5,
+            "review_text": "Staying at Shanti was a soul-stirring experience. Waking up to the glowing peaks of Kinner Kailash was magical. The home-cooked traditional food prepared by the family was delicious and authentic.",
+            "date": "2026-06-25"
+        },
+        {
+            "id": "t-2",
+            "guest_name": "Vikram Rathore",
+            "rating": 5,
+            "review_text": "Excellent host hospitality and the Wi-Fi was rock-solid for remote work. The wood fire heater in the orchard cottage was the highlight of our chilly evenings. Highly recommended!",
+            "date": "2026-07-02"
+        }
+    ],
+    "blog_posts": [
+        {
+            "id": "blog-1",
+            "title": "A Guide to Exploring Kalpa: Heritage, Temples, and Peaks",
+            "excerpt": "Discover the hidden architectural gems of Kalpa village, its ancient Kinnauri temples, monasteries, and how to capture the golden peaks.",
+            "content": "Kalpa, perched at 2,960m in the Kinnaur valley, is a sanctuary of peace. When you visit, take a walk through the narrow stone paths to the Hu-Bu-Lan-Kar monastery, founded by Rinchen Zangpo. Marvel at the unique fusion of Hindu and Buddhist architecture in the Narayana Temple. Here, pine scents blend with apple blossoms, making every path feel like a step into Himalayan history.",
+            "date": "2026-06-18",
+            "image": "kalpa_guide.webp"
+        },
+        {
+            "id": "blog-2",
+            "title": "Cozy Winter Traditions in Kinnaur",
+            "excerpt": "How the locals keep warm during heavy snows with tandoors, Kinnauri herbal teas, and traditional weaving storytelling sessions.",
+            "content": "Winters in Kalpa wrap the village in a thick blanket of pristine snow. Locals gather around the 'Tandoor' (a cast-iron wood heater), sipping 'Sura' or hot salted butter tea. Stories of folklore are passed down as weavers create colorful Kinnauri shawls. It is a season of quietude and coziness that must be experienced once in a lifetime.",
+            "date": "2026-07-05",
+            "image": "winter_kinnaur.webp"
+        }
+    ],
+    "faqs": [
+        {
+            "id": "faq-1",
+            "question": "How do I reach Shanti Home Stay in Kalpa?",
+            "answer": "Kalpa is well connected by road from Shimla (approx. 220 km away). You can hire a private taxi or take a state transport bus (HRTC) from Shimla to Reckong Peo, which is the main town just 3 km below Kalpa. We can arrange reliable local taxi pickups from Shimla or Reckong Peo upon request."
+        },
+        {
+            "id": "faq-2",
+            "question": "Is high-speed Wi-Fi available for work?",
+            "answer": "Yes, we have high-speed fiber internet (100 Mbps) with dual-band routers that cover the rooms and outdoor orchard spaces, supported by battery power backups to handle local power grid fluctuations."
+        },
+        {
+            "id": "faq-3",
+            "question": "What kind of meals are served at the homestay?",
+            "answer": "We serve healthy, authentic home-cooked meals using organic vegetables and grains grown directly in our backyard. Guests can enjoy traditional Kinnauri specialties like Siddu, Rajma Madra, apricot chutneys, as well as standard North Indian and simple continental options."
+        }
+    ],
+    "nearby_attractions": [
+        {
+            "id": "att-1",
+            "name": "Roghi Village & Suicide Point",
+            "distance": "4.5 km",
+            "description": "Known for its sheer cliffs and dramatic drops, the road to Roghi offers gorgeous views of deep gorges, Kinnauri lifestyles, and traditional wooden structures."
+        },
+        {
+            "id": "att-2",
+            "name": "Hu-Bu-Lan-Kar Monastery",
+            "distance": "1.2 km",
+            "description": "An incredibly ancient and peaceful Buddhist monastery dating back to the 10th century, offering quiet spaces for prayer and meditation."
+        },
+        {
+            "id": "att-3",
+            "name": "Kinner Kailash View Point",
+            "distance": "0.1 km (Right from our terrace!)",
+            "description": "Witness the sacred 6,050m mountain changing colors from golden orange to deep red during sunset and sunrise."
+        }
+    ],
+    "seo_metadata": {
+        "title": "Shanti Home Stay Kalpa - Premium Himalayan Boutique Homestay",
+        "description": "Experience luxurious comfort, warm local hospitality, organic Kinnauri food, and panoramic views of the Kinner Kailash range at Shanti Home Stay in Kalpa, Himachal Pradesh.",
+        "keywords": "Shanti Home Stay Kalpa, Kinnaur boutique homestay, Kinner Kailash hotel, best homestay in Kalpa, Himachal luxury homestay"
+    },
+    "ota_sync_logs": [
+        {
+            "timestamp": "2026-07-12T08:00:00Z",
+            "channel": "Booking.com",
+            "status": "Success",
+            "action": "Synced calendar events, 0 updates found."
+        },
+        {
+            "timestamp": "2026-07-12T09:15:00Z",
+            "channel": "Airbnb",
+            "status": "Success",
+            "action": "Imported booking (Air-83749) for room-2, locked dates 2026-09-01 to 2026-09-05."
+        }
+    ]
+}
