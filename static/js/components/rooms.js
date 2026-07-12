@@ -91,14 +91,56 @@ export function renderRoomsPage(container, state = {}) {
                 </div>
 
                 <!-- Simulated Payment Step -->
-                <div id="modal-step-payment" class="hidden" style="text-align: center; padding: 2rem 0;">
-                    <div class="shanti-spinner" style="margin: 0 auto 2rem auto; width: 60px; height: 60px;"></div>
-                    <h2 style="font-family: var(--font-heading);">Securing Your Sanctuary</h2>
-                    <p style="color: var(--color-text-muted); margin-top: 0.5rem;">Simulating high-fidelity premium transaction verification (Stripe / Razorpay abstraction layers)...</p>
-                    <div class="glass-panel" style="max-width: 320px; margin: 2rem auto; padding: 1.5rem; text-align: left; background: rgba(255,255,255,0.02);">
-                        <p style="font-size: 0.8rem; text-transform: uppercase; color: var(--color-text-muted);">Secure Checkout</p>
-                        <p style="font-size: 1.1rem; font-weight: 600; color: var(--accent-amber); margin-top: 0.5rem;">Shanti Home Stay, Kalpa</p>
-                        <p style="font-size: 0.9rem; margin-top: 0.5rem;" id="payment-modal-total">Amount: ₹37,500</p>
+                <div id="modal-step-payment" class="hidden" style="padding: 1rem 0;">
+                    <h3 style="font-family: var(--font-body); text-align: center; color: var(--accent-cyan); margin-bottom: 1.5rem;">Secure Payment Gateway</h3>
+                    
+                    <div style="display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 1.5rem;">
+                        <button type="button" class="btn-primary" id="pay-tab-card" style="padding: 0.5rem 1rem; font-size: 0.85rem;">💳 Card Checkout</button>
+                        <button type="button" class="btn-secondary" id="pay-tab-upi" style="padding: 0.5rem 1rem; font-size: 0.85rem;">📱 UPI QR Scan</button>
+                    </div>
+
+                    <!-- Card Form -->
+                    <div id="payment-card-box">
+                        <form id="card-gate-form">
+                            <div class="form-group">
+                                <label>Cardholder Name</label>
+                                <input type="text" id="card-holder" class="form-control" placeholder="Aarav Sharma" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Credit Card Number</label>
+                                <input type="text" id="card-number" class="form-control" placeholder="4111 2222 3333 4444" maxlength="19" required>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div class="form-group">
+                                    <label>Expiry (MM/YY)</label>
+                                    <input type="text" id="card-expiry" class="form-control" placeholder="12/28" maxlength="5" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Security Code (CVV)</label>
+                                    <input type="password" id="card-cvv" class="form-control" placeholder="•••" maxlength="3" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem;" id="card-pay-btn">Pay securely</button>
+                        </form>
+                    </div>
+
+                    <!-- UPI Box -->
+                    <div id="payment-upi-box" class="hidden" style="text-align: center; padding: 1rem;">
+                        <div style="width: 160px; height: 160px; margin: 0 auto; background: white; padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.15);">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+                                <path d="M10,10 h30 v30 h-30 z M20,20 h10 v10 h-10 z M60,10 h30 v30 h-30 z M70,20 h10 v10 h-10 z M10,60 h30 v30 h-30 z M20,70 h10 v10 h-10 z M50,50 h10 v10 h-10 z M60,60 h10 v10 h-10 z M70,50 h10 v10 h-10 z M80,60 h10 v10 h-10 z M50,70 h10 v10 h-10 z M70,70 h10 v10 h-10 z M60,80 h10 v10 h-10 z M80,80 h10 v10 h-10 z" fill="#0A1128"/>
+                            </svg>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: 1rem; line-height: 1.4;">Scan this UPI QR using Google Pay, PhonePe, Paytm, or BHIM to proceed with direct verification.</p>
+                        <p style="font-size: 1.1rem; font-weight: 700; color: var(--accent-amber); margin-top: 0.5rem;" id="upi-modal-total">Total: ₹37,500</p>
+                        <button type="button" class="btn-primary" id="upi-confirm-btn" style="width: 100%; margin-top: 1.5rem;">Done Scanning & Paid</button>
+                    </div>
+
+                    <!-- Processing loading state -->
+                    <div id="payment-loading-box" class="hidden" style="text-align: center; padding: 2rem 0;">
+                        <div class="shanti-spinner" style="margin: 0 auto 2rem auto; width: 60px; height: 60px;"></div>
+                        <h4 style="font-family: var(--font-heading);">Verifying Ledger Records...</h4>
+                        <p style="color: var(--color-text-muted); font-size: 0.85rem; margin-top: 0.5rem;">Authorizing secure settlement token via Stripe/Razorpay abstraction layers...</p>
                     </div>
                 </div>
 
@@ -223,6 +265,22 @@ export function renderRoomsPage(container, state = {}) {
             if (checkoutInput.value && checkoutInput.value < checkoutInput.min) {
                 checkoutInput.value = checkoutInput.min;
             }
+        }
+    });
+
+    // Make calendar open when clicking anywhere on the date inputs
+    checkinInput.addEventListener("click", () => {
+        try {
+            checkinInput.showPicker();
+        } catch (err) {
+            console.warn("Date picker trigger failed:", err);
+        }
+    });
+    checkoutInput.addEventListener("click", () => {
+        try {
+            checkoutInput.showPicker();
+        } catch (err) {
+            console.warn("Date picker trigger failed:", err);
         }
     });
 
@@ -366,35 +424,88 @@ export function renderRoomsPage(container, state = {}) {
         if (e.target === modal) closeModal();
     });
 
-    // Handle Booking Form submission
+    // Tab bindings inside payment gateway
+    const payTabCard = document.getElementById("pay-tab-card");
+    const payTabUpi = document.getElementById("pay-tab-upi");
+    const payCardBox = document.getElementById("payment-card-box");
+    const payUpiBox = document.getElementById("payment-upi-box");
+    const payLoadingBox = document.getElementById("payment-loading-box");
+    const upiConfirmBtn = document.getElementById("upi-confirm-btn");
+    const cardGateForm = document.getElementById("card-gate-form");
+
+    payTabCard.addEventListener("click", () => {
+        payTabCard.className = "btn-primary";
+        payTabUpi.className = "btn-secondary";
+        payCardBox.classList.remove("hidden");
+        payUpiBox.classList.add("hidden");
+    });
+
+    payTabUpi.addEventListener("click", () => {
+        payTabCard.className = "btn-secondary";
+        payTabUpi.className = "btn-primary";
+        payCardBox.classList.add("hidden");
+        payUpiBox.classList.remove("hidden");
+    });
+
+    let currentGuestDetails = {};
+
+    // Handle Booking Form submission (Step 1 -> Step 2)
     bookingForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         
-        const guestName = document.getElementById("guest-name").value;
-        const guestEmail = document.getElementById("guest-email").value;
-        const guestPhone = document.getElementById("guest-phone").value;
-        const specialRequests = document.getElementById("special-requests").value;
+        currentGuestDetails = {
+            guestName: document.getElementById("guest-name").value,
+            guestEmail: document.getElementById("guest-email").value,
+            guestPhone: document.getElementById("guest-phone").value,
+            specialRequests: document.getElementById("special-requests").value
+        };
         
-        // Switch to payment stage
+        // Show payment screen options
         stepForm.classList.add("hidden");
         stepPayment.classList.remove("hidden");
-        document.getElementById("payment-modal-total").innerText = `Amount: ₹${currentSelectedRoom.calculated_price.toLocaleString("en-IN")}`;
         
-        // Simulate premium payment latency
+        // Render exact price targets
+        document.getElementById("card-pay-btn").innerText = `Pay ₹${currentSelectedRoom.calculated_price.toLocaleString("en-IN")} securely`;
+        document.getElementById("upi-modal-total").innerText = `Total: ₹${currentSelectedRoom.calculated_price.toLocaleString("en-IN")}`;
+        
+        // Default views
+        payCardBox.classList.remove("hidden");
+        payUpiBox.classList.add("hidden");
+        payLoadingBox.classList.add("hidden");
+        payTabCard.className = "btn-primary";
+        payTabUpi.className = "btn-secondary";
+    });
+
+    // Handle final transaction triggers (Card or UPI)
+    cardGateForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        triggerFinalCheckout();
+    });
+
+    upiConfirmBtn.addEventListener("click", () => {
+        triggerFinalCheckout();
+    });
+
+    function triggerFinalCheckout() {
+        // Toggle loading skeleton
+        payCardBox.classList.add("hidden");
+        payUpiBox.classList.add("hidden");
+        payLoadingBox.classList.remove("hidden");
+
         setTimeout(async () => {
             try {
                 const booking = await createBooking({
                     room_id: currentSelectedRoom.id,
-                    guest_name: guestName,
-                    guest_email: guestEmail,
-                    guest_phone: guestPhone,
+                    guest_name: currentGuestDetails.guestName,
+                    guest_email: currentGuestDetails.guestEmail,
+                    guest_phone: currentGuestDetails.guestPhone,
                     check_in: searchParams.checkIn,
                     check_out: searchParams.checkOut,
                     total_price: currentSelectedRoom.calculated_price,
-                    special_requests: specialRequests
+                    special_requests: currentGuestDetails.specialRequests
                 });
                 
-                // Show Success Screen
+                // Show Digital stay invoice voucher details
                 document.getElementById("success-booking-id").innerText = booking.id;
                 document.getElementById("success-room-name").innerText = currentSelectedRoom.name;
                 
@@ -407,13 +518,12 @@ export function renderRoomsPage(container, state = {}) {
                 stepSuccess.classList.remove("hidden");
                 
             } catch (err) {
-                // If double booking or overlap occurred, alert user and return
-                alert(`Reservation Error: ${err.message}`);
-                stepPayment.classList.add("hidden");
-                stepForm.classList.remove("hidden");
+                alert(`Reservation settlement failed: ${err.message}`);
+                payLoadingBox.classList.add("hidden");
+                payCardBox.classList.remove("hidden");
             }
-        }, 3000);
-    });
+        }, 2500);
+    }
 
     // Done redirect
     successDoneBtn.addEventListener("click", () => {

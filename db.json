@@ -4,7 +4,7 @@
             "id": "room-1",
             "name": "Kinner Kailash Suite",
             "description": "Our signature luxury suite features hand-carved Kinnauri cedar-wood panels, a private wrap-around balcony facing the sacred Kinner Kailash peak, a cozy heated lounge, and traditional wool throws to keep you warm as the sun sets.",
-            "base_price": 7500,
+            "base_price": 2000,
             "capacity": 3,
             "bed_type": "King Size Extra-Comfort",
             "view_type": "Kinner Kailash Range & Pine Forest",
@@ -74,6 +74,19 @@
             "status": "confirmed",
             "special_requests": "Need high-speed Wi-Fi check, and would love a bonfire one evening.",
             "created_at": "2026-07-10T14:30:00"
+        },
+        {
+            "id": "shanti-99ce60",
+            "room_id": "room-1",
+            "guest_name": "abn",
+            "guest_email": "fgyj@gmail.com",
+            "guest_phone": "5418684685",
+            "check_in": "2026-07-15",
+            "check_out": "2026-07-28",
+            "total_price": 26000,
+            "status": "confirmed",
+            "special_requests": "",
+            "created_at": "2026-07-12T13:42:53.902645"
         }
     ],
     "pricing_rules": [
@@ -174,6 +187,54 @@
             "channel": "Airbnb",
             "status": "Success",
             "action": "Imported booking (Air-83749) for room-2, locked dates 2026-09-01 to 2026-09-05."
+        }
+    ],
+    "users": [
+        {
+            "username": "admin",
+            "password_hash": "0f77b78fa888687ddcabad6921dd883f1fed172e4db5f6ace107108df536b804",
+            "role": "owner",
+            "full_name": "Suresh Shanti (Owner)"
+        },
+        {
+            "username": "staff_member",
+            "password_hash": "bba765242d264d7d1cad456c2a3b564f38d41160eb742aa4aae02d821fca9608",
+            "role": "staff",
+            "full_name": "Rohan Negi (Reception)"
+        },
+        {
+            "username": "negiji_manager",
+            "password_hash": "009971bd2779daff3b39c766055dcdb6a435c026f36aa218d3ec0d66b4d42f60",
+            "role": "manager",
+            "full_name": "Negi Ji (Manager)"
+        },
+        {
+            "username": "manager_535552",
+            "password_hash": "009971bd2779daff3b39c766055dcdb6a435c026f36aa218d3ec0d66b4d42f60",
+            "role": "manager",
+            "full_name": "Negi Ji (Manager)"
+        }
+    ],
+    "ota_subscriptions": [
+        {
+            "id": "sub-1",
+            "room_id": "room-1",
+            "platform_name": "Airbnb Sync",
+            "ical_url": "https://www.airbnb.com/calendar/ical/room-1.ics"
+        }
+    ],
+    "email_templates": [
+        {
+            "id": "tpl-booking",
+            "name": "Booking Confirmation",
+            "subject": "Modified Confirmation Header Title",
+            "body_html": "<h2>Greetings from Kalpa, {{guest_name}}!</h2><p>Your reservation for <strong>{{room_name}}</strong> has been secured for dates <strong>{{check_in}}</strong> to <strong>{{check_out}}</strong>.</p><p>Total Paid: {{total_price}}</p><p>Warm regards,<br>Shanti Family</p>"
+        },
+        {
+            "id": "tpl-checkin",
+            "name": "Guest Welcome Guide",
+            "subject": "Welcome to Shanti Home Stay, Kalpa",
+            "body_html": "<h2>Welcome to your Himalayan Home, {{guest_name}}!</h2><p>We are glad to host you today. The heater is turned on in {{room_name}} and siddu tea is waiting on the terrace.</p>"
         }
     ]
 }

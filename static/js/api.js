@@ -165,3 +165,149 @@ export async function triggerOtaSync() {
     if (!res.ok) throw new Error("Failed to trigger OTA sync");
     return await res.json();
 }
+
+export async function adminLogin(username, password) {
+    const res = await fetch(`${API_BASE}/api/auth/login`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ username, password })
+    });
+    if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.detail || "Authentication failed");
+    }
+    return await res.json();
+}
+
+export async function createRoom(roomData) {
+    const res = await fetch(`${API_BASE}/api/rooms`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(roomData)
+    });
+    if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.detail || "Failed to create room");
+    }
+    return await res.json();
+}
+
+export async function updateRoom(roomId, roomData) {
+    const res = await fetch(`${API_BASE}/api/rooms/${roomId}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(roomData)
+    });
+    if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.detail || "Failed to update room");
+    }
+    return await res.json();
+}
+
+export async function deleteRoom(roomId) {
+    const res = await fetch(`${API_BASE}/api/rooms/${roomId}`, {
+        method: "DELETE"
+    });
+    if (!res.ok) throw new Error("Failed to delete room");
+    return await res.json();
+}
+
+export async function updateBlogPost(postId, postData) {
+    const res = await fetch(`${API_BASE}/api/blog/${postId}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(postData)
+    });
+    if (!res.ok) throw new Error("Failed to update blog post");
+    return await res.json();
+}
+
+export async function deleteBlogPost(postId) {
+    const res = await fetch(`${API_BASE}/api/blog/${postId}`, {
+        method: "DELETE"
+    });
+    if (!res.ok) throw new Error("Failed to delete blog post");
+    return await res.json();
+}
+
+export async function registerUser(userData) {
+    const res = await fetch(`${API_BASE}/api/auth/register`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(userData)
+    });
+    if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.detail || "Registration failed");
+    }
+    return await res.json();
+}
+
+export async function fetchOtaSubscriptions() {
+    const res = await fetch(`${API_BASE}/api/ota/subscriptions`);
+    if (!res.ok) throw new Error("Failed to fetch OTA subscriptions");
+    return await res.json();
+}
+
+export async function createOtaSubscription(subData) {
+    const res = await fetch(`${API_BASE}/api/ota/subscriptions`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(subData)
+    });
+    if (!res.ok) throw new Error("Failed to configure OTA channel");
+    return await res.json();
+}
+
+export async function deleteOtaSubscription(subId) {
+    const res = await fetch(`${API_BASE}/api/ota/subscriptions/${subId}`, {
+        method: "DELETE"
+    });
+    if (!res.ok) throw new Error("Failed to delete OTA channel link");
+    return await res.json();
+}
+
+export async function fetchEmailTemplates() {
+    const res = await fetch(`${API_BASE}/api/templates`);
+    if (!res.ok) throw new Error("Failed to fetch email templates");
+    return await res.json();
+}
+
+export async function updateEmailTemplate(tplId, tplData) {
+    const res = await fetch(`${API_BASE}/api/templates/${tplId}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(tplData)
+    });
+    if (!res.ok) throw new Error("Failed to save email template configuration");
+    return await res.json();
+}
+
+export async function uploadImage(file) {
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await fetch(`${API_BASE}/api/upload/image`, {
+        method: "POST",
+        body: formData
+    });
+    if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.detail || "Failed to upload image");
+    }
+    return await res.json();
+}

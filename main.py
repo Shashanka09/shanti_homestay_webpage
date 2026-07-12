@@ -1,9 +1,10 @@
 import os
 import json
 import uuid
+import hashlib
 from datetime import datetime, date, timedelta
 from typing import List, Optional, Dict, Any
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, UploadFile, File
 from fastapi.responses import JSONResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -74,6 +75,28 @@ class SEOMetadata(BaseModel):
     title: str
     description: str
     keywords: str
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+class UserRegister(BaseModel):
+    username: str
+    password: str
+    role: str
+    full_name: str
+
+class OtaSubscription(BaseModel):
+    id: Optional[str] = None
+    room_id: str
+    platform_name: str
+    ical_url: str
+
+class EmailTemplate(BaseModel):
+    id: str
+    name: str
+    subject: str
+    body_html: str
 
 # Seed database with beautiful default details
 DEFAULT_DB = {
@@ -222,6 +245,42 @@ DEFAULT_DB = {
     "ota_sync_logs": [
         {"timestamp": "2026-07-12T08:00:00Z", "channel": "Booking.com", "status": "Success", "action": "Synced calendar events, 0 updates found."},
         {"timestamp": "2026-07-12T09:15:00Z", "channel": "Airbnb", "status": "Success", "action": "Imported booking (Air-83749) for room-2, locked dates 2026-09-01 to 2026-09-05."}
+    ],
+    "users": [
+        {
+            "username": "admin",
+            "password_hash": "0f77b78fa888687ddcabad6921dd883f1fed172e4db5f6ace107108df536b804",
+            "role": "owner",
+            "full_name": "Suresh Shanti (Owner)"
+        },
+        {
+            "username": "staff_member",
+            "password_hash": "bba765242d264d7d1cad456c2a3b564f38d41160eb742aa4aae02d821fca9608",
+            "role": "staff",
+            "full_name": "Rohan Negi (Reception)"
+        }
+    ],
+    "ota_subscriptions": [
+        {
+            "id": "sub-1",
+            "room_id": "room-1",
+            "platform_name": "Airbnb Sync",
+            "ical_url": "https://www.airbnb.com/calendar/ical/room-1.ics"
+        }
+    ],
+    "email_templates": [
+        {
+            "id": "tpl-booking",
+            "name": "Booking Confirmation",
+            "subject": "Your Premium Sanctuary is Confirmed - Shanti Home Stay",
+            "body_html": "<h2>Greetings from Kalpa, {{guest_name}}!</h2><p>Your reservation for <strong>{{room_name}}</strong> has been secured for dates <strong>{{check_in}}</strong> to <strong>{{check_out}}</strong>.</p><p>Total Paid: {{total_price}}</p><p>Warm regards,<br>Shanti Family</p>"
+        },
+        {
+            "id": "tpl-checkin",
+            "name": "Guest Welcome Guide",
+            "subject": "Welcome to Shanti Home Stay, Kalpa",
+            "body_html": "<h2>Welcome to your Himalayan Home, {{guest_name}}!</h2><p>We are glad to host you today. The heater is turned on in {{room_name}} and siddu tea is waiting on the terrace.</p>"
+        }
     ]
 }
 
@@ -327,6 +386,18 @@ def add_room(room: Room):
     database["rooms"].append(room.dict())
     save_db(database)
     return room
+
+@app.put("/api/rooms/{room_id}")
+def update_room(room_id: str, room: Room):
+    database = load_db()
+    for i, r in enumerate(database["rooms"]):
+        if r["id"] == room_id:
+            room_dict = room.dict()
+            room_dict["id"] = room_id
+            database["rooms"][i] = room_dict
+            save_db(database)
+            return room_dict
+    raise HTTPException(status_code=404, detail="Room not found")
 
 @app.delete("/api/rooms/{room_id}")
 def delete_room(room_id: str):
@@ -447,6 +518,25 @@ def add_blog(post: BlogPost):
     save_db(database)
     return post_dict
 
+@app.put("/api/blog/{post_id}")
+def update_blog(post_id: str, post: BlogPost):
+    database = load_db()
+    for i, p in enumerate(database["blog_posts"]):
+        if p["id"] == post_id:
+            post_dict = post.dict()
+            post_dict["id"] = post_id
+            database["blog_posts"][i] = post_dict
+            save_db(database)
+            return post_dict
+    raise HTTPException(status_code=404, detail="Blog post not found")
+
+@app.delete("/api/blog/{post_id}")
+def delete_blog(post_id: str):
+    database = load_db()
+    database["blog_posts"] = [p for p in database["blog_posts"] if p["id"] != post_id]
+    save_db(database)
+    return {"status": "success"}
+
 # ----------------- FAQ API -----------------
 @app.get("/api/faqs")
 def get_faqs():
@@ -490,17 +580,191 @@ def get_ota_logs():
 @app.post("/api/ota/trigger-sync")
 def trigger_ota_sync():
     database = load_db()
+    
+    # Block simulated calendar booking for Room 2
+    airbnb_booking_exists = any(b["id"] == "ota-airbnb-1" for b in database["bookings"])
+    action_msg = "Simulated iCal fetch. Synced availability matrices for all rooms."
+    
+    if not airbnb_booking_exists:
+        new_ota_booking = {
+            "id": "ota-airbnb-1",
+            "room_id": "room-2",
+            "guest_name": "OTA Guest (Airbnb)",
+            "guest_email": "airbnb-guest@example.com",
+            "guest_phone": "N/A (Synced via iCal)",
+            "check_in": "2026-09-01",
+            "check_out": "2026-09-05",
+            "total_price": 18000,
+            "status": "confirmed",
+            "special_requests": "Synchronized from Airbnb iCal feed URL. Dates locked.",
+            "created_at": datetime.now().isoformat()
+        }
+        database["bookings"].append(new_ota_booking)
+        action_msg += " Imported 1 new booking (ota-airbnb-1) for Room 2 (Sept 1 - Sept 5)."
+        
     new_log = {
         "timestamp": datetime.now().isoformat(),
-        "channel": "Booking.com & Airbnb Channel Abstraction",
+        "channel": "iCal OTA Sync Manager",
         "status": "Success",
-        "action": "Simulated iCal fetch. Synced availability matrices for 3 rooms. Checked against Airbnb OTA API."
+        "action": action_msg
     }
+    
     if "ota_sync_logs" not in database:
         database["ota_sync_logs"] = []
     database["ota_sync_logs"].insert(0, new_log)
     save_db(database)
     return new_log
+
+def hash_password(password: str) -> str:
+    return hashlib.sha256(password.encode("utf-8")).hexdigest()
+
+# ----------------- AUTH API -----------------
+@app.post("/api/auth/register")
+def register_user(user: UserRegister):
+    database = load_db()
+    if "users" not in database:
+        database["users"] = []
+    if any(u["username"] == user.username for u in database["users"]):
+        raise HTTPException(status_code=400, detail="Username already registered")
+        
+    new_user = {
+        "username": user.username,
+        "password_hash": hash_password(user.password),
+        "role": user.role,
+        "full_name": user.full_name
+    }
+    database["users"].append(new_user)
+    save_db(database)
+    return {"status": "success", "username": user.username}
+
+@app.post("/api/auth/login")
+def admin_login(req: LoginRequest):
+    database = load_db()
+    if "users" not in database:
+        # Fallback if somehow database doesn't have it seeded yet
+        database["users"] = DEFAULT_DB["users"]
+        save_db(database)
+        
+    hashed = hash_password(req.password)
+    user = next((u for u in database["users"] if u["username"] == req.username and u["password_hash"] == hashed), None)
+    if user:
+        token = f"shanti_token_{user['username']}_{user['role']}"
+        return {
+            "status": "success",
+            "token": token,
+            "username": user["username"],
+            "role": user["role"],
+            "full_name": user["full_name"]
+        }
+    raise HTTPException(status_code=401, detail="Invalid username or password")
+
+# ----------------- OTA ICAL EXPORTER -----------------
+@app.get("/api/ota/ical/{room_id}.ics")
+def export_ical(room_id: str):
+    database = load_db()
+    room = next((r for r in database["rooms"] if r["id"] == room_id), None)
+    if not room:
+        raise HTTPException(status_code=404, detail="Room not found")
+        
+    ical_lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Shanti Home Stay//OTA iCal Feeds//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH"
+    ]
+    
+    for b in database["bookings"]:
+        if b["room_id"] == room_id and b["status"] not in ["cancelled"]:
+            ci = b["check_in"].replace("-", "")
+            co = b["check_out"].replace("-", "")
+            created = b.get("created_at", "2026-07-12T08:00:00")[:19].replace("-", "").replace(":", "")
+            
+            ical_lines.extend([
+                "BEGIN:VEVENT",
+                f"UID:{b['id']}@shantihomestay.com",
+                f"DTSTAMP:{created}Z",
+                f"DTSTART;VALUE=DATE:{ci}",
+                f"DTEND;VALUE=DATE:{co}",
+                f"SUMMARY:Booked - Shanti Stay ({b['guest_name']})",
+                "END:VEVENT"
+            ])
+            
+    ical_lines.append("END:VCALENDAR")
+    ical_content = "\r\n".join(ical_lines)
+    
+    from fastapi.responses import Response
+    return Response(content=ical_content, media_type="text/calendar")
+
+# ----------------- OTA SUBSCRIPTIONS API -----------------
+@app.get("/api/ota/subscriptions")
+def get_subscriptions():
+    database = load_db()
+    return database.get("ota_subscriptions", [])
+
+@app.post("/api/ota/subscriptions")
+def add_subscription(sub: OtaSubscription):
+    database = load_db()
+    if "ota_subscriptions" not in database:
+        database["ota_subscriptions"] = []
+    
+    sub_dict = sub.dict()
+    sub_id = f"sub-{uuid.uuid4().hex[:4]}"
+    sub_dict["id"] = sub_id
+    database["ota_subscriptions"].append(sub_dict)
+    save_db(database)
+    return sub_dict
+
+@app.delete("/api/ota/subscriptions/{sub_id}")
+def delete_subscription(sub_id: str):
+    database = load_db()
+    database["ota_subscriptions"] = [s for s in database.get("ota_subscriptions", []) if s["id"] != sub_id]
+    save_db(database)
+    return {"status": "success"}
+
+# ----------------- EMAIL TEMPLATES API -----------------
+@app.get("/api/templates")
+def get_templates():
+    database = load_db()
+    return database.get("email_templates", [])
+
+@app.put("/api/templates/{tpl_id}")
+def update_template(tpl_id: str, tpl: EmailTemplate):
+    database = load_db()
+    if "email_templates" not in database:
+        database["email_templates"] = []
+    
+    for i, t in enumerate(database["email_templates"]):
+        if t["id"] == tpl_id:
+            tpl_dict = tpl.dict()
+            database["email_templates"][i] = tpl_dict
+            save_db(database)
+            return tpl_dict
+            
+    raise HTTPException(status_code=404, detail="Template not found")
+
+# ----------------- UPLOAD API -----------------
+UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "static", "images")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+@app.post("/api/upload/image")
+async def upload_image(file: UploadFile = File(...)):
+    ext = os.path.splitext(file.filename)[1].lower()
+    if ext not in [".jpg", ".jpeg", ".png", ".webp", ".gif"]:
+        raise HTTPException(status_code=400, detail="Invalid image format. Allowed formats: JPG, JPEG, PNG, WEBP, GIF")
+    
+    # Save image with unique filename
+    safe_name = f"uploaded_{uuid.uuid4().hex[:8]}_{os.path.basename(file.filename)}"
+    file_path = os.path.join(UPLOAD_DIR, safe_name)
+    
+    try:
+        with open(file_path, "wb") as f:
+            content = await file.read()
+            f.write(content)
+        # return relative path as used in static mounting
+        return {"status": "success", "filename": f"images/{safe_name}", "url": f"/images/{safe_name}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to write image to disk: {str(e)}")
 
 # Serve Static files fallback and Mount Static Files
 static_dir = os.path.join(os.path.dirname(__file__), "static")

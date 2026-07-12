@@ -1118,3 +1118,7 @@ body.winter-mode .glass-panel {
         text-align: center;
     }
 }
+
+.hidden {
+    display: none !important;
+}
