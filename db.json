@@ -24,7 +24,7 @@
             "id": "room-2",
             "name": "Deodar Forest View Room",
             "description": "Wake up to the whisper of ancient Deodars. This room offers premium bedding, large viewing windows, clean Himalayan air, a beautiful writing desk, and a peaceful environment perfect for long stays and creative sessions.",
-            "base_price": 4500,
+            "base_price": 1000,
             "capacity": 2,
             "bed_type": "Queen Size Comfort",
             "view_type": "Deodar Pine Forest & Village Valleys",
@@ -71,7 +71,7 @@
             "check_in": "2026-08-15",
             "check_out": "2026-08-20",
             "total_price": 37500,
-            "status": "confirmed",
+            "status": "cancelled",
             "special_requests": "Need high-speed Wi-Fi check, and would love a bonfire one evening.",
             "created_at": "2026-07-10T14:30:00"
         },
@@ -84,9 +84,48 @@
             "check_in": "2026-07-15",
             "check_out": "2026-07-28",
             "total_price": 26000,
-            "status": "confirmed",
+            "status": "checked_in",
             "special_requests": "",
             "created_at": "2026-07-12T13:42:53.902645"
+        },
+        {
+            "id": "shanti-5a9b07",
+            "room_id": "room-2",
+            "guest_name": "Ankita Saha",
+            "guest_email": "fgyj@gmail.com",
+            "guest_phone": "1234789522",
+            "check_in": "2026-07-15",
+            "check_out": "2026-07-18",
+            "total_price": 13500,
+            "status": "confirmed",
+            "special_requests": "",
+            "created_at": "2026-07-12T17:12:56.195844"
+        },
+        {
+            "id": "ota-airbnb-1",
+            "room_id": "room-2",
+            "guest_name": "OTA Guest (Airbnb)",
+            "guest_email": "airbnb-guest@example.com",
+            "guest_phone": "N/A (Synced via iCal)",
+            "check_in": "2026-09-01",
+            "check_out": "2026-09-05",
+            "total_price": 18000,
+            "status": "checked_out",
+            "special_requests": "Synchronized from Airbnb iCal feed URL. Dates locked.",
+            "created_at": "2026-07-12T17:14:59.549710"
+        },
+        {
+            "id": "shanti-2bd8c2",
+            "room_id": "room-1",
+            "guest_name": "abn",
+            "guest_email": "fgyj@gmail.com",
+            "guest_phone": "1234789522",
+            "check_in": "2026-10-20",
+            "check_out": "2026-10-22",
+            "total_price": 4000,
+            "status": "confirmed",
+            "special_requests": "",
+            "created_at": "2026-07-18T20:07:55.482466"
         }
     ],
     "pricing_rules": [
@@ -176,6 +215,12 @@
         "keywords": "Shanti Home Stay Kalpa, Kinnaur boutique homestay, Kinner Kailash hotel, best homestay in Kalpa, Himachal luxury homestay"
     },
     "ota_sync_logs": [
+        {
+            "timestamp": "2026-07-12T17:14:59.549710",
+            "channel": "iCal OTA Sync Manager",
+            "status": "Success",
+            "action": "Simulated iCal fetch. Synced availability matrices for all rooms. Imported 1 new booking (ota-airbnb-1) for Room 2 (Sept 1 - Sept 5)."
+        },
         {
             "timestamp": "2026-07-12T08:00:00Z",
             "channel": "Booking.com",

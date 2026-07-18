@@ -347,7 +347,7 @@ def is_room_available(room_id: str, check_in_str: str, check_out_str: str, skip_
     c_out = datetime.strptime(check_out_str, "%Y-%m-%d").date()
     
     for b in database["bookings"]:
-        if b["room_id"] == room_id and b["status"] not in ["cancelled"]:
+        if b["room_id"] == room_id and b["status"] not in ["cancelled", "checked_out", "completed"]:
             if skip_booking_id and b["id"] == skip_booking_id:
                 continue
             b_in = datetime.strptime(b["check_in"], "%Y-%m-%d").date()
