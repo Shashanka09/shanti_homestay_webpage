@@ -300,16 +300,6 @@ export function renderRoomsPage(container, state = {}) {
                 return;
             }
 
-            roomsList.innerHTML = rooms.map(room => {
-                const totalNights = searchParams.checkIn && searchParams.checkOut ? 
-                    Math.ceil((new Date(searchParams.checkOut) - new Date(searchParams.checkIn)) / (1000 * 60 * 60 * 24)) : 0;
-                
-                const showPrice = totalNights > 0 ? room.calculated_price : room.base_price;
-                const priceLabel = totalNights > 0 ? `Total for ${totalNights} Nights` : "Base Rate / Night";
-                
-                const isBtnDisabled = !room.available;
-                const btnText = room.available ? (totalNights > 0 ? "Reserve Now" : "Check Rates") : "Unavailable";
-                
             const FALLBACK_ROOM_PHOTOS = [
                 "/images/kailash_suite_1.svg",
                 "/images/kailash_suite_2.svg",

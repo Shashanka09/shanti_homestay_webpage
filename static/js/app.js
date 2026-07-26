@@ -2,9 +2,9 @@
 import { 
     fetchTestimonials, createTestimonial, fetchBlogPosts, 
     fetchFAQs, fetchSEOMetadata, fetchNearbyAttractions, fetchRooms 
-} from "./api.js";
-import { renderRoomsPage } from "./components/rooms.js";
-import { renderAdminDashboard } from "./components/dashboard.js";
+} from "./api.js?v=6.0";
+import { renderRoomsPage } from "./components/rooms.js?v=6.0";
+import { renderAdminDashboard } from "./components/dashboard.js?v=6.0";
 
 // Global Application State
 const appState = {

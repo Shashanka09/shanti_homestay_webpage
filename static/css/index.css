@@ -560,6 +560,21 @@ body.winter-mode .glass-panel {
     font-weight: 500;
 }
 
+/* Room card primary image link */
+.room-image-link {
+    cursor: pointer;
+}
+
+.room-image-link:hover .room-primary-img,
+.room-image-link:focus .room-primary-img {
+    transform: scale(1.06);
+    transition: transform 0.5s ease;
+}
+
+.room-primary-img {
+    transition: transform 0.5s ease;
+}
+
 .room-info {
     padding: 1.75rem;
     display: flex;
