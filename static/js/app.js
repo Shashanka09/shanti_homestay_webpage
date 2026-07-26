@@ -238,14 +238,15 @@ function renderHome(container) {
             <div class="rooms-grid">
                 <!-- Featured Room 1 -->
                 <div class="glass-panel glass-panel-hover room-card">
-                    <div class="room-image-wrapper" style="position:relative; height: 240px; overflow:hidden; border-radius: 12px 12px 0 0;">
-                        <div class="room-card-carousel" style="width:100%; height:100%;">
-                            <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1000" alt="Kailash View - 3 Sharing" class="room-carousel-img" style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0;">
-                            <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1000" alt="Kailash View - 3 Sharing" class="room-carousel-img hidden" style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0;">
-                            <img src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1000" alt="Kailash View - 3 Sharing" class="room-carousel-img hidden" style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0;">
+                    <a href="/gallery?room=room-1" class="room-image-link" style="display:block; width:100%; height:240px; position:relative; overflow:hidden; border-radius:12px 12px 0 0; text-decoration:none;">
+                        <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1000" alt="Kailash View - 3 Sharing" style="width:100%; height:100%; object-fit:cover;">
+                        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.15) 60%, transparent 100%); display:flex; align-items:flex-end; justify-content:space-between; padding:1rem;">
+                            <span style="color:white; font-size:0.85rem; font-weight:600; display:flex; align-items:center; gap:0.4rem; background:rgba(3,7,18,0.85); padding:0.4rem 0.85rem; border-radius:20px; border:1px solid var(--accent-cyan);">
+                                🖼️ View Gallery (4 photos)
+                            </span>
                         </div>
                         <span class="room-badge" style="z-index:6; position:absolute; top:12px; right:12px;">3 Sharing</span>
-                    </div>
+                    </a>
                     <div class="room-info">
                         <h3 class="room-card-title">Kailash view - 3 sharing</h3>
                         <p class="room-desc">Direct unobstructed views of the sacred Kinner Kailash peak with private balcony and high-speed Wi-Fi.</p>
@@ -258,13 +259,15 @@ function renderHome(container) {
 
                 <!-- Featured Room 2 -->
                 <div class="glass-panel glass-panel-hover room-card">
-                    <div class="room-image-wrapper" style="position:relative; height: 240px; overflow:hidden; border-radius: 12px 12px 0 0;">
-                        <div class="room-card-carousel" style="width:100%; height:100%;">
-                            <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=1000" alt="Kailash View - 2 Sharing" class="room-carousel-img" style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0;">
-                            <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1000" alt="Kailash View - 2 Sharing" class="room-carousel-img hidden" style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0;">
+                    <a href="/gallery?room=room-2" class="room-image-link" style="display:block; width:100%; height:240px; position:relative; overflow:hidden; border-radius:12px 12px 0 0; text-decoration:none;">
+                        <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=1000" alt="Kailash View - 2 Sharing" style="width:100%; height:100%; object-fit:cover;">
+                        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.15) 60%, transparent 100%); display:flex; align-items:flex-end; justify-content:space-between; padding:1rem;">
+                            <span style="color:white; font-size:0.85rem; font-weight:600; display:flex; align-items:center; gap:0.4rem; background:rgba(3,7,18,0.85); padding:0.4rem 0.85rem; border-radius:20px; border:1px solid var(--accent-cyan);">
+                                🖼️ View Gallery (4 photos)
+                            </span>
                         </div>
                         <span class="room-badge" style="z-index:6; position:absolute; top:12px; right:12px;">2 Sharing</span>
-                    </div>
+                    </a>
                     <div class="room-info">
                         <h3 class="room-card-title">Kailash view - 2 sharing</h3>
                         <p class="room-desc">Cozy couples retreat with large mountain view windows looking onto the golden Kailash peaks.</p>
@@ -706,7 +709,7 @@ function renderNotFound(container) {
 }
 
 // 9. Photo Gallery Page Component
-async function renderGallery(container) {
+async function renderGallery(container, queryParams = {}) {
     container.innerHTML = `
         <div class="main-content">
             <div class="section-container">
@@ -721,9 +724,9 @@ async function renderGallery(container) {
                 <!-- Gallery Category Filter Tabs -->
                 <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap; margin-bottom: 2.5rem;" id="gallery-filters">
                     <button class="btn-primary gallery-filter-btn active" data-category="all">All Photos</button>
-                    <button class="btn-secondary gallery-filter-btn" data-category="rooms">Guest Rooms</button>
-                    <button class="btn-secondary gallery-filter-btn" data-category="kailash">Kinner Kailash Views</button>
-                    <button class="btn-secondary gallery-filter-btn" data-category="orchard">Orchards & Stories</button>
+                    <div class="loader-container" style="height: 30px; width: 100px;">
+                        <div class="shanti-spinner" style="width:20px; height:20px;"></div>
+                    </div>
                 </div>
 
                 <!-- Gallery Grid -->
@@ -746,6 +749,7 @@ async function renderGallery(container) {
         </div>
     `;
 
+    const filtersContainer = document.getElementById("gallery-filters");
     const grid = document.getElementById("gallery-items-grid");
     const lightbox = document.getElementById("gallery-lightbox");
     const lightboxImg = document.getElementById("lightbox-img");
@@ -779,24 +783,42 @@ async function renderGallery(container) {
         const rooms = await fetchRooms();
         const posts = await fetchBlogPosts();
 
+        const requestedRoomId = queryParams.room || null;
+
+        // Render dynamic category filter tabs for every room registered in system
+        let filterTabsHTML = `<button class="gallery-filter-btn ${!requestedRoomId ? 'btn-primary active' : 'btn-secondary'}" data-category="all">All Photos</button>`;
+        
+        rooms.forEach(r => {
+            const isActive = requestedRoomId === r.id;
+            filterTabsHTML += `
+                <button class="gallery-filter-btn ${isActive ? 'btn-primary active' : 'btn-secondary'}" data-category="${r.id}">
+                    ${r.name}
+                </button>
+            `;
+        });
+        filterTabsHTML += `<button class="gallery-filter-btn ${requestedRoomId === 'orchard' ? 'btn-primary active' : 'btn-secondary'}" data-category="orchard">Orchards & Stories</button>`;
+        
+        filtersContainer.innerHTML = filterTabsHTML;
+
         let allGalleryItems = [];
 
-        // Add room images
+        // Associate room images with specific room IDs
         rooms.forEach((r, rIdx) => {
             if (r.images && r.images.length > 0) {
                 r.images.forEach((img, idx) => {
-                    const category = r.name.toLowerCase().includes("kailash") ? "kailash" : "rooms";
                     allGalleryItems.push({
                         src: safeImageSrc(img, rIdx + idx),
                         title: `${r.name} - Photo ${idx + 1}`,
                         subtitle: `${r.view_type} (₹${r.base_price}/night)`,
-                        category: category
+                        roomId: r.id,
+                        roomName: r.name,
+                        category: "rooms"
                     });
                 });
             }
         });
 
-        // Add blog images
+        // Add blog/story images
         posts.forEach((p, pIdx) => {
             if (p.image) {
                 allGalleryItems.push({
@@ -808,25 +830,30 @@ async function renderGallery(container) {
             }
         });
 
-        // Always ensure at least 6 curated gallery items are present
-        if (allGalleryItems.length < 6) {
-            allGalleryItems = [
-                { src: FALLBACK_GALLERY_PHOTOS[0], title: "Kailash view - 3 sharing", subtitle: "Cedar Wood Luxury Suite (₹1,800/night)", category: "kailash" },
-                { src: FALLBACK_GALLERY_PHOTOS[1], title: "Kinner Kailash Sunrise Glow", subtitle: "Panoramic View from Shanti Terrace", category: "kailash" },
-                { src: FALLBACK_GALLERY_PHOTOS[2], title: "Kailash view - 2 sharing", subtitle: "Boutique Mountain View Room (₹1,500/night)", category: "rooms" },
-                { src: FALLBACK_GALLERY_PHOTOS[3], title: "Mountain view - 3 sharing", subtitle: "Pine Canopy & Valley Views (₹1,600/night)", category: "rooms" },
-                { src: FALLBACK_GALLERY_PHOTOS[4], title: "Family room - 3 sharing", subtitle: "Organic Apple Orchard Cottage (₹1,400/night)", category: "orchard" },
-                { src: FALLBACK_GALLERY_PHOTOS[5], title: "Kinnauri Hand-Carved Lounge", subtitle: "Warm Heritage Fireside", category: "rooms" }
-            ];
-        }
-
         function renderGridItems(categoryFilter) {
-            const filtered = categoryFilter === "all" 
-                ? allGalleryItems 
-                : allGalleryItems.filter(item => item.category === categoryFilter || (categoryFilter === "rooms" && item.category === "kailash"));
+            let filtered = [];
+            
+            if (categoryFilter === "all") {
+                filtered = allGalleryItems;
+            } else if (categoryFilter === "orchard") {
+                filtered = allGalleryItems.filter(item => item.category === "orchard");
+            } else {
+                // Specific Room ID filter
+                filtered = allGalleryItems.filter(item => item.roomId === categoryFilter);
+            }
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<p style="color:var(--color-text-muted); text-align:center; grid-column: 1/-1;">No photos available in this category.</p>`;
+                const targetRoom = rooms.find(r => r.id === categoryFilter);
+                const roomTitle = targetRoom ? targetRoom.name : "Room Gallery";
+                grid.innerHTML = `
+                    <div class="glass-panel" style="grid-column: 1/-1; padding: 3.5rem 2rem; text-align: center; border-radius: 12px;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">📷</div>
+                        <h3 style="font-family: var(--font-heading); color: var(--accent-amber); margin-bottom: 0.5rem;">${roomTitle}</h3>
+                        <p style="color: var(--color-text-muted); max-width: 500px; margin: 0 auto 1.5rem auto;">
+                            No photos uploaded yet for this room. Host can upload photos in the Admin Dashboard.
+                        </p>
+                    </div>
+                `;
                 return;
             }
 
@@ -853,12 +880,14 @@ async function renderGallery(container) {
             });
         }
 
-        renderGridItems("all");
+        // Render initial category based on queryParam or "all"
+        const initialCat = requestedRoomId || "all";
+        renderGridItems(initialCat);
 
         // Filter button clicks
-        document.querySelectorAll(".gallery-filter-btn").forEach(btn => {
+        filtersContainer.querySelectorAll(".gallery-filter-btn").forEach(btn => {
             btn.addEventListener("click", () => {
-                document.querySelectorAll(".gallery-filter-btn").forEach(b => {
+                filtersContainer.querySelectorAll(".gallery-filter-btn").forEach(b => {
                     b.className = "btn-secondary gallery-filter-btn";
                 });
                 btn.className = "btn-primary gallery-filter-btn active";
@@ -869,12 +898,5 @@ async function renderGallery(container) {
 
     } catch (err) {
         console.warn("Gallery API fetch fallback triggered:", err);
-        allGalleryItems = [
-            { src: FALLBACK_GALLERY_PHOTOS[0], title: "Kailash view - 3 sharing", subtitle: "Cedar Wood Luxury Suite (₹1,800/night)", category: "kailash" },
-            { src: FALLBACK_GALLERY_PHOTOS[1], title: "Kinner Kailash Sunset Glow", subtitle: "Panoramic View from Shanti Terrace", category: "kailash" },
-            { src: FALLBACK_GALLERY_PHOTOS[2], title: "Mountain view - 3 sharing", subtitle: "Pine Canopy & Valley Views (₹1,600/night)", category: "rooms" },
-            { src: FALLBACK_GALLERY_PHOTOS[3], title: "Family room - 3 sharing", subtitle: "Organic Apple Orchard Cottage (₹1,400/night)", category: "orchard" }
-        ];
-        renderGridItems("all");
     }
 }

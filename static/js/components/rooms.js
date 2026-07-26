@@ -346,29 +346,26 @@ export function renderRoomsPage(container, state = {}) {
                     ];
                 }
 
+                const primaryImg = resolveImageSrc(rawImages[0], roomIdx);
+                const photoCount = rawImages.length > 0 ? rawImages.length : 1;
+
                 return `
                     <div class="glass-panel glass-panel-hover room-card" id="card-${room.id}">
-                        <div class="room-image-wrapper" style="position:relative; height: 240px; overflow:hidden; border-radius: 12px 12px 0 0;">
-                            <div class="room-card-carousel" style="width:100%; height:100%;">
-                                ${roomImages.map((imgUrl, idx) => `
-                                    <img src="${imgUrl}" 
-                                         alt="${room.name} Photo ${idx+1}" 
-                                         class="room-carousel-img ${idx === 0 ? '' : 'hidden'}" 
-                                         data-idx="${idx}"
-                                         style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; transition:opacity 0.5s ease-in-out;"
-                                         onerror="this.src='${FALLBACK_ROOM_PHOTOS[idx % FALLBACK_ROOM_PHOTOS.length]}'">
-                                `).join("")}
-                            </div>
+                        <a href="/gallery?room=${room.id}" class="room-image-link" style="display:block; width:100%; height:240px; position:relative; overflow:hidden; border-radius:12px 12px 0 0; text-decoration:none;">
+                            <img src="${primaryImg}" 
+                                 alt="${room.name}" 
+                                 style="width:100%; height:100%; object-fit:cover; transition:transform 0.5s ease;"
+                                 onerror="this.src='${FALLBACK_ROOM_PHOTOS[roomIdx % FALLBACK_ROOM_PHOTOS.length]}'"
+                                 class="room-primary-img">
                             
-                            <button class="carousel-nav-btn prev-btn" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.65); color:white; border:none; border-radius:50%; width:34px; height:34px; cursor:pointer; z-index:5; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">❮</button>
-                            <button class="carousel-nav-btn next-btn" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.65); color:white; border:none; border-radius:50%; width:34px; height:34px; cursor:pointer; z-index:5; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">❯</button>
-                            
-                            <div class="carousel-dots" style="position:absolute; bottom:12px; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:5; background:rgba(0,0,0,0.4); padding:4px 10px; border-radius:20px; backdrop-filter:blur(4px);">
-                                ${roomImages.map((_, idx) => `<span class="carousel-dot ${idx === 0 ? 'active' : ''}" data-idx="${idx}" style="width:9px; height:9px; border-radius:50%; background:${idx === 0 ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.6)'}; display:inline-block; cursor:pointer; transition:all 0.3s ease;"></span>`).join("")}
+                            <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.15) 60%, transparent 100%); display:flex; align-items:flex-end; justify-content:space-between; padding:1rem;">
+                                <span style="color:white; font-size:0.85rem; font-weight:600; display:flex; align-items:center; gap:0.4rem; background:rgba(3,7,18,0.85); padding:0.4rem 0.85rem; border-radius:20px; stroke:var(--accent-cyan); border:1px solid var(--accent-cyan);">
+                                    🖼️ View Gallery (${photoCount} photos)
+                                </span>
                             </div>
                             
                             <span class="room-badge" style="z-index:6; position:absolute; top:12px; right:12px;">${room.view_type}</span>
-                        </div>
+                        </a>
                         <div class="room-info">
                             <h3 class="room-card-title">${room.name}</h3>
                             <div class="room-meta">
