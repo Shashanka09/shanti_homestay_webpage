@@ -2,9 +2,9 @@
     "rooms": [
         {
             "id": "room-1",
-            "name": "Kinner Kailash Suite",
+            "name": "Kailash view Triple Sharing",
             "description": "Our signature luxury suite features hand-carved Kinnauri cedar-wood panels, a private wrap-around balcony facing the sacred Kinner Kailash peak, a cozy heated lounge, and traditional wool throws to keep you warm as the sun sets.",
-            "base_price": 2000,
+            "base_price": 1800,
             "capacity": 3,
             "bed_type": "King Size Extra-Comfort",
             "view_type": "Kinner Kailash Range & Pine Forest",
@@ -12,12 +12,13 @@
                 "Private Balcony",
                 "Smart Room Heater",
                 "Complimentary Kinnauri Tea",
-                "High-speed Wi-Fi (100Mbps)",
+                "High-speed Wi-Fi",
                 "Premium Bath Products",
                 "En-suite Bath with Geyser"
             ],
             "images": [
-                "kinner_kailash_suite_1.webp"
+                "kinner_kailash_suite_1.webp",
+                "images/uploaded_214559b8_WhatsApp Image 2026-07-19 at 8.47.17 PM.jpeg"
             ]
         },
         {
