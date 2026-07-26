@@ -175,15 +175,17 @@ button, input, select, textarea {
 .nav-links {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    gap: 1.1rem;
+    flex-wrap: nowrap;
 }
 
 .nav-item {
-    font-weight: 400;
-    font-size: 0.95rem;
-    opacity: 0.8;
+    font-weight: 500;
+    font-size: 0.9rem;
+    opacity: 0.85;
     position: relative;
     padding: 0.25rem 0;
+    white-space: nowrap;
 }
 
 .nav-item:hover, .nav-item.active {

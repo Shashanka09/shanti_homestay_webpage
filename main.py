@@ -103,41 +103,66 @@ DEFAULT_DB = {
     "rooms": [
         {
             "id": "room-1",
-            "name": "Kinner Kailash Suite",
-            "description": "Our signature luxury suite features hand-carved Kinnauri cedar-wood panels, a private wrap-around balcony facing the sacred Kinner Kailash peak, a cozy heated lounge, and traditional wool throws to keep you warm as the sun sets.",
-            "base_price": 7500,
+            "name": "Kailash view - 3 sharing",
+            "description": "Spacious cedar-paneled sanctuary offering direct unobstructed views of the sacred Kinner Kailash peak. Equipped with high-speed Wi-Fi, electric heating pads, and private balcony.",
+            "base_price": 1800,
             "capacity": 3,
-            "bed_type": "King Size Extra-Comfort",
-            "view_type": "Kinner Kailash Range & Pine Forest",
-            "amenities": ["Private Balcony", "Smart Room Heater", "Complimentary Kinnauri Tea", "High-speed Wi-Fi (100Mbps)", "Premium Bath Products", "En-suite Bath with Geyser"],
+            "bed_type": "1 King Bed + 1 Single Daybed",
+            "view_type": "Panoramic Kinner Kailash Peak View",
+            "amenities": ["Private Balcony", "Kinner Kailash View", "Wi-Fi (100Mbps)", "Geyser Hot Water", "Electric Heater", "Complimentary Kinnauri Tea"],
             "images": [
-                "kinner_kailash_suite_1.webp"
+                "https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1000",
+                "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1000",
+                "https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1000",
+                "/images/kailash_suite_1.svg"
             ]
         },
         {
             "id": "room-2",
-            "name": "Deodar Forest View Room",
-            "description": "Wake up to the whisper of ancient Deodars. This room offers premium bedding, large viewing windows, clean Himalayan air, a beautiful writing desk, and a peaceful environment perfect for long stays and creative sessions.",
-            "base_price": 4500,
+            "name": "Kailash view - 2 sharing",
+            "description": "Cozy room designed for couples or duo travelers featuring large viewing windows looking onto the golden Kinner Kailash mountain range.",
+            "base_price": 1500,
             "capacity": 2,
-            "bed_type": "Queen Size Comfort",
-            "view_type": "Deodar Pine Forest & Village Valleys",
-            "amenities": ["Large View Window", "Electric Heating Pad", "Wi-Fi (100Mbps)", "Study Desk", "Geyser Hot Water", "Organic Tea Station"],
+            "bed_type": "1 Queen Size Bed",
+            "view_type": "Kinner Kailash Range & Sunset Vistas",
+            "amenities": ["Mountain View Window", "Wi-Fi (100Mbps)", "En-suite Bathroom", "Electric Heating Pad", "Organic Tea Station"],
             "images": [
-                "deodar_view_room_1.webp"
+                "https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=1000",
+                "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1000",
+                "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1000",
+                "/images/kailash_suite_2.svg"
             ]
         },
         {
             "id": "room-3",
-            "name": "Apple Orchard Cottage",
-            "description": "A semi-detached stone and wood cottage nestled right in our organic apple orchards. Features an authentic traditional wood fire oven (tandoor) for warm evenings, an outdoor seating patio, and ample space for families.",
-            "base_price": 6000,
-            "capacity": 4,
-            "bed_type": "King Bed + Twin Daybed",
-            "view_type": "Apple Orchards & Greater Himalayas",
-            "amenities": ["Traditional Wood Tandoor Heater", "Private Orchard Patio", "Family Seating Area", "Wi-Fi (100Mbps)", "Modern Bathroom", "Fresh Orchard Cider Welcome Drink"],
+            "name": "Mountain view - 3 sharing",
+            "description": "Serene mountain view accommodation surrounded by Kinnaur's ancient pine forests. Features warm wood interiors and comfortable seating.",
+            "base_price": 1600,
+            "capacity": 3,
+            "bed_type": "1 King Bed + 1 Twin Bed",
+            "view_type": "Greater Himalayas & Deodar Pine Forest",
+            "amenities": ["Forest & Mountain View", "Wi-Fi (100Mbps)", "Study Desk", "Geyser Hot Water", "Traditional Room Heater"],
             "images": [
-                "apple_orchard_cottage_1.webp"
+                "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=1000",
+                "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=1000",
+                "https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1000",
+                "/images/mountain_view_1.svg"
+            ]
+        },
+        {
+            "id": "room-4",
+            "name": "Family room - 3 sharing",
+            "description": "Comfortable and budget-friendly family room nestled right next to our organic apple orchards, offering quiet family stay environments.",
+            "base_price": 1400,
+            "capacity": 3,
+            "bed_type": "3 Comfortable Single Beds / Family Layout",
+            "view_type": "Apple Orchards & Garden Patio",
+            "amenities": ["Orchard View", "Family Seating Area", "Wi-Fi (100Mbps)", "Modern Bathroom", "Fresh Orchard Welcome Drink"],
+            "images": [
+                "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=1000",
+                "https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=1000",
+                "https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1000",
+                "/images/family_room_1.svg"
             ]
         }
     ],
@@ -773,6 +798,7 @@ if not os.path.exists(static_dir):
 
 @app.get("/admin")
 @app.get("/rooms")
+@app.get("/gallery")
 @app.get("/experiences")
 @app.get("/about")
 @app.get("/faq")
@@ -780,11 +806,14 @@ if not os.path.exists(static_dir):
 @app.get("/blog")
 @app.get("/contact")
 def index_fallback():
-    # Return main template for client-side routing fallback
+    # Return main template for client-side routing fallback with no-cache headers
     index_path = os.path.join(static_dir, "index.html")
     if os.path.exists(index_path):
         with open(index_path, "r", encoding="utf-8") as f:
-            return HTMLResponse(content=f.read())
+            return HTMLResponse(
+                content=f.read(), 
+                headers={"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache"}
+            )
     return HTMLResponse(content="<h1>Frontend Building...</h1>")
 
 app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")

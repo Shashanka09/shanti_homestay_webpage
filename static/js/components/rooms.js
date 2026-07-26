@@ -310,18 +310,64 @@ export function renderRoomsPage(container, state = {}) {
                 const isBtnDisabled = !room.available;
                 const btnText = room.available ? (totalNights > 0 ? "Reserve Now" : "Check Rates") : "Unavailable";
                 
-                // Simulated Unsplash place-holding classes
-                let placeholderClass = "suite-placeholder";
-                if (room.id === "room-2") placeholderClass = "deodar-placeholder";
-                if (room.id === "room-3") placeholderClass = "orchard-placeholder";
+            const FALLBACK_ROOM_PHOTOS = [
+                "/images/kailash_suite_1.svg",
+                "/images/kailash_suite_2.svg",
+                "/images/mountain_view_1.svg",
+                "/images/family_room_1.svg"
+            ];
+
+            function resolveImageSrc(src, defaultIdx = 0) {
+                if (!src) return FALLBACK_ROOM_PHOTOS[defaultIdx % FALLBACK_ROOM_PHOTOS.length];
+                if (src.startsWith("http://") || src.startsWith("https://") || src.startsWith("data:")) return src;
+                if (src.startsWith("/images/") || src.startsWith("images/")) {
+                    return src.startsWith("/") ? src : "/" + src;
+                }
+                return FALLBACK_ROOM_PHOTOS[defaultIdx % FALLBACK_ROOM_PHOTOS.length];
+            }
+
+            roomsList.innerHTML = rooms.map((room, roomIdx) => {
+                const totalNights = searchParams.checkIn && searchParams.checkOut ? 
+                    Math.ceil((new Date(searchParams.checkOut) - new Date(searchParams.checkIn)) / (1000 * 60 * 60 * 24)) : 0;
+                
+                const showPrice = totalNights > 0 ? room.calculated_price : room.base_price;
+                const priceLabel = totalNights > 0 ? `Total for ${totalNights} Nights` : "Base Rate / Night";
+                
+                const isBtnDisabled = !room.available;
+                const btnText = room.available ? (totalNights > 0 ? "Reserve Now" : "Check Rates") : "Unavailable";
+                
+                let rawImages = (room.images && room.images.length > 0) ? room.images : [];
+                let roomImages = rawImages.map((img, i) => resolveImageSrc(img, roomIdx + i));
+                if (roomImages.length < 2) {
+                    roomImages = [
+                        resolveImageSrc(rawImages[0], roomIdx),
+                        FALLBACK_ROOM_PHOTOS[(roomIdx + 1) % FALLBACK_ROOM_PHOTOS.length],
+                        FALLBACK_ROOM_PHOTOS[(roomIdx + 2) % FALLBACK_ROOM_PHOTOS.length]
+                    ];
+                }
 
                 return `
                     <div class="glass-panel glass-panel-hover room-card" id="card-${room.id}">
-                        <div class="room-image-wrapper">
-                            <div class="room-img-placeholder ${placeholderClass}">
-                                <h3 style="z-index: 2;">${room.name}</h3>
+                        <div class="room-image-wrapper" style="position:relative; height: 240px; overflow:hidden; border-radius: 12px 12px 0 0;">
+                            <div class="room-card-carousel" style="width:100%; height:100%;">
+                                ${roomImages.map((imgUrl, idx) => `
+                                    <img src="${imgUrl}" 
+                                         alt="${room.name} Photo ${idx+1}" 
+                                         class="room-carousel-img ${idx === 0 ? '' : 'hidden'}" 
+                                         data-idx="${idx}"
+                                         style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; transition:opacity 0.5s ease-in-out;"
+                                         onerror="this.src='${FALLBACK_ROOM_PHOTOS[idx % FALLBACK_ROOM_PHOTOS.length]}'">
+                                `).join("")}
                             </div>
-                            <span class="room-badge">${room.view_type}</span>
+                            
+                            <button class="carousel-nav-btn prev-btn" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.65); color:white; border:none; border-radius:50%; width:34px; height:34px; cursor:pointer; z-index:5; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">❮</button>
+                            <button class="carousel-nav-btn next-btn" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.65); color:white; border:none; border-radius:50%; width:34px; height:34px; cursor:pointer; z-index:5; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">❯</button>
+                            
+                            <div class="carousel-dots" style="position:absolute; bottom:12px; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:5; background:rgba(0,0,0,0.4); padding:4px 10px; border-radius:20px; backdrop-filter:blur(4px);">
+                                ${roomImages.map((_, idx) => `<span class="carousel-dot ${idx === 0 ? 'active' : ''}" data-idx="${idx}" style="width:9px; height:9px; border-radius:50%; background:${idx === 0 ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.6)'}; display:inline-block; cursor:pointer; transition:all 0.3s ease;"></span>`).join("")}
+                            </div>
+                            
+                            <span class="room-badge" style="z-index:6; position:absolute; top:12px; right:12px;">${room.view_type}</span>
                         </div>
                         <div class="room-info">
                             <h3 class="room-card-title">${room.name}</h3>
@@ -351,6 +397,79 @@ export function renderRoomsPage(container, state = {}) {
                     </div>
                 `;
             }).join("");
+
+            // Attach interactive & auto-sliding carousel handlers to room cards
+            document.querySelectorAll(".room-card").forEach(card => {
+                const prevBtn = card.querySelector(".prev-btn");
+                const nextBtn = card.querySelector(".next-btn");
+                const imgs = card.querySelectorAll(".room-carousel-img");
+                const dots = card.querySelectorAll(".carousel-dot");
+                if (imgs.length < 2) return;
+
+                let currentIdx = 0;
+                let autoSlideTimer = null;
+
+                function showSlide(idx) {
+                    if (idx < 0) idx = imgs.length - 1;
+                    if (idx >= imgs.length) idx = 0;
+                    currentIdx = idx;
+
+                    imgs.forEach((img, i) => {
+                        if (i === currentIdx) {
+                            img.classList.remove("hidden");
+                            img.style.opacity = "1";
+                        } else {
+                            img.classList.add("hidden");
+                            img.style.opacity = "0";
+                        }
+                    });
+
+                    dots.forEach((dot, i) => {
+                        dot.style.background = i === currentIdx ? "var(--accent-cyan)" : "rgba(255,255,255,0.6)";
+                        dot.style.transform = i === currentIdx ? "scale(1.25)" : "scale(1)";
+                    });
+                }
+
+                function startAutoSlide() {
+                    stopAutoSlide();
+                    autoSlideTimer = setInterval(() => {
+                        showSlide(currentIdx + 1);
+                    }, 3500);
+                }
+
+                function stopAutoSlide() {
+                    if (autoSlideTimer) clearInterval(autoSlideTimer);
+                }
+
+                if (prevBtn) {
+                    prevBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        showSlide(currentIdx - 1);
+                        startAutoSlide();
+                    });
+                }
+
+                if (nextBtn) {
+                    nextBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        showSlide(currentIdx + 1);
+                        startAutoSlide();
+                    });
+                }
+
+                dots.forEach((dot, dIdx) => {
+                    dot.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        showSlide(dIdx);
+                        startAutoSlide();
+                    });
+                });
+
+                // Auto-play on mount, pause on mouse enter, resume on mouse leave
+                card.addEventListener("mouseenter", stopAutoSlide);
+                card.addEventListener("mouseleave", startAutoSlide);
+                startAutoSlide();
+            });
 
             // Attach event listeners to buttons
             document.querySelectorAll(".select-room-btn").forEach(btn => {

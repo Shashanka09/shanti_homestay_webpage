@@ -1,7 +1,7 @@
 // Shanti Home Stay SPA Orchestrator
 import { 
     fetchTestimonials, createTestimonial, fetchBlogPosts, 
-    fetchFAQs, fetchSEOMetadata, fetchNearbyAttractions 
+    fetchFAQs, fetchSEOMetadata, fetchNearbyAttractions, fetchRooms 
 } from "./api.js";
 import { renderRoomsPage } from "./components/rooms.js";
 import { renderAdminDashboard } from "./components/dashboard.js";
@@ -19,6 +19,7 @@ const appState = {
 const routes = {
     "/": renderHome,
     "/rooms": (container, queryParams) => renderRoomsPage(container, queryParams),
+    "/gallery": renderGallery,
     "/experiences": renderExperiences,
     "/about": renderAbout,
     "/reviews": renderReviews,
@@ -29,31 +30,29 @@ const routes = {
 };
 
 // Main Entry Point
-document.addEventListener("DOMContentLoaded", async () => {
-    // 1. Initial SEO loading
-    try {
-        const remoteSeo = await fetchSEOMetadata();
-        appState.seo = remoteSeo;
-        document.title = remoteSeo.title;
-        const metaDesc = document.querySelector('meta[name="description"]');
-        if (metaDesc) metaDesc.setAttribute("content", remoteSeo.description);
-    } catch (err) {
-        console.error("SEO pre-fetch error:", err);
-    }
-
-    // 2. Navigation listener
+document.addEventListener("DOMContentLoaded", () => {
+    // 1. Immediate navigation & route rendering (Non-blocking)
     setupNavigation();
-    
-    // 3. Winter Mode setup
     setupWinterMode();
-
-    // 4. Initial route load
     handleRoute();
+
+    // 2. Background SEO pre-fetch
+    fetchSEOMetadata()
+        .then(remoteSeo => {
+            if (remoteSeo) {
+                appState.seo = remoteSeo;
+                document.title = remoteSeo.title || document.title;
+                const metaDesc = document.querySelector('meta[name="description"]');
+                if (metaDesc && remoteSeo.description) metaDesc.setAttribute("content", remoteSeo.description);
+            }
+        })
+        .catch(err => console.warn("SEO background fetch notice:", err));
 });
 
 // Client-Side Router
 function handleRoute() {
-    const path = window.location.pathname;
+    let rawPath = window.location.pathname.toLowerCase();
+    let path = (rawPath.length > 1 && rawPath.endsWith("/")) ? rawPath.slice(0, -1) : rawPath;
     const searchParams = new URLSearchParams(window.location.search);
     
     // Convert searchParams into state dict
@@ -63,11 +62,9 @@ function handleRoute() {
     }
 
     const appRoot = document.getElementById("app-root");
-    
-    // Fade out effect
-    appRoot.style.opacity = 0;
-    
-    setTimeout(() => {
+    if (!appRoot) return;
+
+    try {
         // Find matching view
         const renderFunc = routes[path] || renderNotFound;
         
@@ -76,13 +73,13 @@ function handleRoute() {
         
         // Update nav active styling
         updateNavActiveStates(path);
-        
-        // Fade back in
-        appRoot.style.opacity = 1;
-        
-        // Scroll to top
+    } catch (err) {
+        console.error("Route rendering error for", path, err);
+        renderNotFound(appRoot);
+    } finally {
+        appRoot.style.opacity = "1";
         window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 200);
+    }
 }
 
 function setupNavigation() {
@@ -127,6 +124,7 @@ function updateNavActiveStates(path) {
     
     let activeId = "link-home";
     if (path === "/rooms") activeId = "link-rooms";
+    else if (path === "/gallery") activeId = "link-gallery";
     else if (path === "/experiences") activeId = "link-experiences";
     else if (path === "/about") activeId = "link-about";
     else if (path === "/reviews") activeId = "link-reviews";
@@ -238,37 +236,48 @@ function renderHome(container) {
             </div>
             
             <div class="rooms-grid">
-                <!-- Room 1 -->
+                <!-- Featured Room 1 -->
                 <div class="glass-panel glass-panel-hover room-card">
-                    <div class="room-image-wrapper">
-                        <div class="room-img-placeholder suite-placeholder"></div>
-                        <span class="room-badge">Premium Suite</span>
+                    <div class="room-image-wrapper" style="position:relative; height: 240px; overflow:hidden; border-radius: 12px 12px 0 0;">
+                        <div class="room-card-carousel" style="width:100%; height:100%;">
+                            <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1000" alt="Kailash View - 3 Sharing" class="room-carousel-img" style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0;">
+                            <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1000" alt="Kailash View - 3 Sharing" class="room-carousel-img hidden" style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0;">
+                            <img src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1000" alt="Kailash View - 3 Sharing" class="room-carousel-img hidden" style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0;">
+                        </div>
+                        <span class="room-badge" style="z-index:6; position:absolute; top:12px; right:12px;">3 Sharing</span>
                     </div>
                     <div class="room-info">
-                        <h3 class="room-card-title">Kinner Kailash Suite</h3>
-                        <p class="room-desc">Features hand-carved Kinnauri cedar-wood panels, a private wrap-around balcony facing the sacred peak, and complimentary hot local herbal cider.</p>
+                        <h3 class="room-card-title">Kailash view - 3 sharing</h3>
+                        <p class="room-desc">Direct unobstructed views of the sacred Kinner Kailash peak with private balcony and high-speed Wi-Fi.</p>
                         <div class="room-footer">
-                            <span class="price-amount" style="font-size:1.25rem;">From ₹7,500 <span style="font-size:0.8rem; font-weight:normal; color:var(--color-text-muted);">/ night</span></span>
-                            <a href="/rooms" class="btn-primary" style="padding:0.5rem 1.25rem; font-size:0.9rem;">Explore Room</a>
+                            <span class="price-amount" style="font-size:1.25rem;">₹1,800 <span style="font-size:0.8rem; font-weight:normal; color:var(--color-text-muted);">/ night</span></span>
+                            <a href="/rooms" class="btn-primary" style="padding:0.5rem 1.25rem; font-size:0.9rem;">Book Sanctuary</a>
                         </div>
                     </div>
                 </div>
 
-                <!-- Room 2 -->
+                <!-- Featured Room 2 -->
                 <div class="glass-panel glass-panel-hover room-card">
-                    <div class="room-image-wrapper">
-                        <div class="room-img-placeholder deodar-placeholder"></div>
-                        <span class="room-badge">Forest View</span>
+                    <div class="room-image-wrapper" style="position:relative; height: 240px; overflow:hidden; border-radius: 12px 12px 0 0;">
+                        <div class="room-card-carousel" style="width:100%; height:100%;">
+                            <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=1000" alt="Kailash View - 2 Sharing" class="room-carousel-img" style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0;">
+                            <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1000" alt="Kailash View - 2 Sharing" class="room-carousel-img hidden" style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0;">
+                        </div>
+                        <span class="room-badge" style="z-index:6; position:absolute; top:12px; right:12px;">2 Sharing</span>
                     </div>
                     <div class="room-info">
-                        <h3 class="room-card-title">Deodar Forest View Room</h3>
-                        <p class="room-desc">Overlooking ancient green forests. Premium bedding, writing desk, and organic tea station. Perfectly suited for workations and quiet writing retreats.</p>
+                        <h3 class="room-card-title">Kailash view - 2 sharing</h3>
+                        <p class="room-desc">Cozy couples retreat with large mountain view windows looking onto the golden Kailash peaks.</p>
                         <div class="room-footer">
-                            <span class="price-amount" style="font-size:1.25rem;">From ₹4,500 <span style="font-size:0.8rem; font-weight:normal; color:var(--color-text-muted);">/ night</span></span>
-                            <a href="/rooms" class="btn-primary" style="padding:0.5rem 1.25rem; font-size:0.9rem;">Explore Room</a>
+                            <span class="price-amount" style="font-size:1.25rem;">₹1,500 <span style="font-size:0.8rem; font-weight:normal; color:var(--color-text-muted);">/ night</span></span>
                         </div>
                     </div>
                 </div>
+            </div>
+            <div style="text-align:center; margin-top:2.5rem;">
+                <a href="/gallery" class="btn-secondary" style="display:inline-flex; align-items:center; gap:0.5rem; padding:0.8rem 2rem; font-size:1rem; border-color:var(--accent-cyan); color:var(--accent-cyan);">
+                    🖼️ View Full Photo Gallery
+                </a>
             </div>
         </section>
 
@@ -694,4 +703,178 @@ function renderNotFound(container) {
             </div>
         </div>
     `;
+}
+
+// 9. Photo Gallery Page Component
+async function renderGallery(container) {
+    container.innerHTML = `
+        <div class="main-content">
+            <div class="section-container">
+                <div class="section-header">
+                    <span class="section-subtitle">Visual Sanctuary</span>
+                    <h1 class="section-title">Shanti Homestay Photo Gallery</h1>
+                    <p style="color:var(--color-text-muted); max-width:600px; margin: 0.5rem auto 0 auto;">
+                        Explore our rooms, hand-carved Kinnauri architecture, organic apple orchards, and panoramic views of the sacred Kinner Kailash peak.
+                    </p>
+                </div>
+
+                <!-- Gallery Category Filter Tabs -->
+                <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap; margin-bottom: 2.5rem;" id="gallery-filters">
+                    <button class="btn-primary gallery-filter-btn active" data-category="all">All Photos</button>
+                    <button class="btn-secondary gallery-filter-btn" data-category="rooms">Guest Rooms</button>
+                    <button class="btn-secondary gallery-filter-btn" data-category="kailash">Kinner Kailash Views</button>
+                    <button class="btn-secondary gallery-filter-btn" data-category="orchard">Orchards & Stories</button>
+                </div>
+
+                <!-- Gallery Grid -->
+                <div class="rooms-grid" id="gallery-items-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+                    <div class="loader-container" style="height: 250px;">
+                        <div class="shanti-spinner"></div>
+                        <p>Loading photo gallery...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lightbox Modal -->
+        <div id="gallery-lightbox" class="hidden" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.92); z-index:9999; display:flex; align-items:center; justify-content:center; padding:2rem;">
+            <button id="lightbox-close" style="position:absolute; top:20px; right:25px; background:none; border:none; color:white; font-size:2.5rem; cursor:pointer;">&times;</button>
+            <div style="max-width:90vw; max-height:85vh; text-align:center; position:relative;">
+                <img id="lightbox-img" src="" alt="Gallery Image" style="max-width:100%; max-height:75vh; border-radius:12px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); object-fit:contain;">
+                <p id="lightbox-caption" style="margin-top:1rem; color:var(--accent-cyan); font-size:1.1rem; font-family:var(--font-heading);"></p>
+            </div>
+        </div>
+    `;
+
+    const grid = document.getElementById("gallery-items-grid");
+    const lightbox = document.getElementById("gallery-lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+    const lightboxClose = document.getElementById("lightbox-close");
+
+    const FALLBACK_GALLERY_PHOTOS = [
+        "/images/kailash_suite_1.svg",
+        "/images/kailash_suite_2.svg",
+        "/images/mountain_view_1.svg",
+        "/images/family_room_1.svg",
+        "https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=800",
+        "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=800"
+    ];
+
+    function safeImageSrc(src, index = 0) {
+        if (!src) return FALLBACK_GALLERY_PHOTOS[index % FALLBACK_GALLERY_PHOTOS.length];
+        if (src.startsWith("http://") || src.startsWith("https://") || src.startsWith("data:")) return src;
+        if (src.startsWith("/images/") || src.startsWith("images/")) {
+            return src.startsWith("/") ? src : "/" + src;
+        }
+        return FALLBACK_GALLERY_PHOTOS[index % FALLBACK_GALLERY_PHOTOS.length];
+    }
+
+    lightboxClose.addEventListener("click", () => lightbox.classList.add("hidden"));
+    lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) lightbox.classList.add("hidden");
+    });
+
+    try {
+        const rooms = await fetchRooms();
+        const posts = await fetchBlogPosts();
+
+        let allGalleryItems = [];
+
+        // Add room images
+        rooms.forEach((r, rIdx) => {
+            if (r.images && r.images.length > 0) {
+                r.images.forEach((img, idx) => {
+                    const category = r.name.toLowerCase().includes("kailash") ? "kailash" : "rooms";
+                    allGalleryItems.push({
+                        src: safeImageSrc(img, rIdx + idx),
+                        title: `${r.name} - Photo ${idx + 1}`,
+                        subtitle: `${r.view_type} (₹${r.base_price}/night)`,
+                        category: category
+                    });
+                });
+            }
+        });
+
+        // Add blog images
+        posts.forEach((p, pIdx) => {
+            if (p.image) {
+                allGalleryItems.push({
+                    src: safeImageSrc(p.image, pIdx + 3),
+                    title: p.title,
+                    subtitle: `Kinnaur Story (${p.date})`,
+                    category: "orchard"
+                });
+            }
+        });
+
+        // Always ensure at least 6 curated gallery items are present
+        if (allGalleryItems.length < 6) {
+            allGalleryItems = [
+                { src: FALLBACK_GALLERY_PHOTOS[0], title: "Kailash view - 3 sharing", subtitle: "Cedar Wood Luxury Suite (₹1,800/night)", category: "kailash" },
+                { src: FALLBACK_GALLERY_PHOTOS[1], title: "Kinner Kailash Sunrise Glow", subtitle: "Panoramic View from Shanti Terrace", category: "kailash" },
+                { src: FALLBACK_GALLERY_PHOTOS[2], title: "Kailash view - 2 sharing", subtitle: "Boutique Mountain View Room (₹1,500/night)", category: "rooms" },
+                { src: FALLBACK_GALLERY_PHOTOS[3], title: "Mountain view - 3 sharing", subtitle: "Pine Canopy & Valley Views (₹1,600/night)", category: "rooms" },
+                { src: FALLBACK_GALLERY_PHOTOS[4], title: "Family room - 3 sharing", subtitle: "Organic Apple Orchard Cottage (₹1,400/night)", category: "orchard" },
+                { src: FALLBACK_GALLERY_PHOTOS[5], title: "Kinnauri Hand-Carved Lounge", subtitle: "Warm Heritage Fireside", category: "rooms" }
+            ];
+        }
+
+        function renderGridItems(categoryFilter) {
+            const filtered = categoryFilter === "all" 
+                ? allGalleryItems 
+                : allGalleryItems.filter(item => item.category === categoryFilter || (categoryFilter === "rooms" && item.category === "kailash"));
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<p style="color:var(--color-text-muted); text-align:center; grid-column: 1/-1;">No photos available in this category.</p>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((item, i) => `
+                <div class="glass-panel glass-panel-hover gallery-card" style="overflow:hidden; cursor:pointer; position:relative; border-radius:12px;" data-index="${i}">
+                    <div style="height:220px; overflow:hidden; background:rgba(0,0,0,0.2); position:relative;">
+                        <img src="${item.src}" alt="${item.title}" style="width:100%; height:100%; object-fit:cover; transition:transform 0.4s ease;" onerror="this.src='${FALLBACK_GALLERY_PHOTOS[i % FALLBACK_GALLERY_PHOTOS.length]}'" class="gallery-img-thumb">
+                        <div style="position:absolute; bottom:0; left:0; right:0; padding:1rem; background:linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%);">
+                            <h4 style="color:white; font-size:1rem; margin:0; font-family:var(--font-heading);">${item.title}</h4>
+                            <span style="font-size:0.75rem; color:var(--accent-cyan);">${item.subtitle}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+
+            // Attach click event for lightbox
+            grid.querySelectorAll(".gallery-card").forEach((card, idx) => {
+                card.addEventListener("click", () => {
+                    const item = filtered[idx];
+                    lightboxImg.src = item.src;
+                    lightboxCaption.innerText = `${item.title} — ${item.subtitle}`;
+                    lightbox.classList.remove("hidden");
+                });
+            });
+        }
+
+        renderGridItems("all");
+
+        // Filter button clicks
+        document.querySelectorAll(".gallery-filter-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".gallery-filter-btn").forEach(b => {
+                    b.className = "btn-secondary gallery-filter-btn";
+                });
+                btn.className = "btn-primary gallery-filter-btn active";
+                const cat = btn.getAttribute("data-category");
+                renderGridItems(cat);
+            });
+        });
+
+    } catch (err) {
+        console.warn("Gallery API fetch fallback triggered:", err);
+        allGalleryItems = [
+            { src: FALLBACK_GALLERY_PHOTOS[0], title: "Kailash view - 3 sharing", subtitle: "Cedar Wood Luxury Suite (₹1,800/night)", category: "kailash" },
+            { src: FALLBACK_GALLERY_PHOTOS[1], title: "Kinner Kailash Sunset Glow", subtitle: "Panoramic View from Shanti Terrace", category: "kailash" },
+            { src: FALLBACK_GALLERY_PHOTOS[2], title: "Mountain view - 3 sharing", subtitle: "Pine Canopy & Valley Views (₹1,600/night)", category: "rooms" },
+            { src: FALLBACK_GALLERY_PHOTOS[3], title: "Family room - 3 sharing", subtitle: "Organic Apple Orchard Cottage (₹1,400/night)", category: "orchard" }
+        ];
+        renderGridItems("all");
+    }
 }

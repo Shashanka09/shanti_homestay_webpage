@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="familyBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#831843"/>
+      <stop offset="50%" stop-color="#be185d"/>
+      <stop offset="100%" stop-color="#fda4af"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#familyBg)"/>
+  <!-- Apple Orchard Trees -->
+  <circle cx="150" cy="300" r="100" fill="#15803d"/>
+  <circle cx="130" cy="270" r="15" fill="#ef4444"/>
+  <circle cx="180" cy="310" r="15" fill="#ef4444"/>
+  <circle cx="160" cy="340" r="15" fill="#ef4444"/>
+  
+  <circle cx="650" cy="280" r="110" fill="#166534"/>
+  <circle cx="620" cy="250" r="16" fill="#ef4444"/>
+  <circle cx="680" cy="290" r="16" fill="#ef4444"/>
+  
+  <rect x="135" y="380" width="30" height="120" fill="#78350f"/>
+  <rect x="635" y="370" width="30" height="130" fill="#78350f"/>
+  
+  <!-- Cottage Silhouette -->
+  <polygon points="300,450 400,300 500,450" fill="#451a03"/>
+  <rect x="340" y="380" width="120" height="70" fill="#fef3c7"/>
+  
+  <!-- Badge -->
+  <rect x="60" y="60" width="300" height="40" rx="20" fill="rgba(131,24,67,0.9)" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="80" y="85" fill="#f472b6" font-family="sans-serif" font-size="16" font-weight="bold">Family Room - 3 Sharing</text>
+</svg>

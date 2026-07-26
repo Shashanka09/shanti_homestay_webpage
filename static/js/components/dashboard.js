@@ -649,14 +649,15 @@ export function renderAdminDashboard(container) {
                                 <input type="text" id="room-amenities-field" class="form-control" placeholder="Private Balcony, Smart Room Heater, Wi-Fi (100Mbps), En-suite Geyser">
                             </div>
                             <div class="form-group" style="margin-top:1rem;">
-                                <label for="room-images-field">Image Filenames (Comma separated)</label>
+                                <label for="room-images-field">Room Photos (Upload multiple or enter comma-separated filenames)</label>
                                 <div style="display:flex; gap:0.5rem;">
-                                    <input type="text" id="room-images-field" class="form-control" placeholder="kinner_kailash_suite_1.webp" style="flex:1;">
+                                    <input type="text" id="room-images-field" class="form-control" placeholder="kinner_kailash_suite_1.webp, kinner_kailash_suite_2.webp" style="flex:1;">
                                     <label class="btn-secondary" style="margin:0; padding:0.6rem 1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; white-space:nowrap;">
-                                        📁 Upload Image
-                                        <input type="file" id="room-image-uploader" accept="image/*" style="display:none;">
+                                        📁 Upload Photos
+                                        <input type="file" id="room-image-uploader" accept="image/*" multiple style="display:none;">
                                     </label>
                                 </div>
+                                <div id="room-image-previews-container" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;"></div>
                             </div>
                             
                             <div style="display:flex; gap:1rem; margin-top:2rem;">
@@ -682,7 +683,15 @@ export function renderAdminDashboard(container) {
                                 ${roomsCache.map(r => `
                                     <tr>
                                         <td style="font-family:monospace; color:var(--accent-cyan); font-weight:700;">${r.id}</td>
-                                        <td><strong>${r.name}</strong><br><span style="font-size:0.8rem; color:var(--color-text-muted);">${r.view_type}</span></td>
+                                        <td>
+                                            <div style="display:flex; align-items:center; gap:10px;">
+                                                <img src="${(r.images && r.images.length > 0) ? (r.images[0].startsWith('http') || r.images[0].startsWith('/') ? r.images[0] : '/' + r.images[0]) : '/kinner_kailash_suite_1.webp'}" style="width:40px; height:40px; border-radius:6px; object-fit:cover;" onerror="this.src='/kinner_kailash_suite_1.webp'">
+                                                <div>
+                                                    <strong>${r.name}</strong><br>
+                                                    <span style="font-size:0.8rem; color:var(--color-text-muted);">${r.view_type} (${(r.images ? r.images.length : 0)} photos)</span>
+                                                </div>
+                                            </div>
+                                        </td>
                                         <td style="max-width:300px; font-size:0.85rem; color:var(--color-text-muted);">${r.description.slice(0, 80)}...</td>
                                         <td style="font-weight:600; color:var(--accent-amber);">₹${r.base_price}/night</td>
                                         <td>👤 ${r.capacity} Guests</td>
@@ -714,19 +723,53 @@ export function renderAdminDashboard(container) {
             const modeField = document.getElementById("room-action-mode");
             const roomImageUploader = document.getElementById("room-image-uploader");
 
+            function updatePreviewThumbnails(imgArray) {
+                const container = document.getElementById("room-image-previews-container");
+                if (!container) return;
+                if (!imgArray || imgArray.length === 0) {
+                    container.innerHTML = `<span style="font-size:0.8rem; color:var(--color-text-muted);">No images attached yet. Click "Upload Photos" to add room images.</span>`;
+                    return;
+                }
+                container.innerHTML = imgArray.map((img, idx) => {
+                    const src = img.startsWith('http') || img.startsWith('/') ? img : '/' + img;
+                    return `
+                        <div style="position:relative; width:70px; height:70px; border-radius:6px; overflow:hidden; border:1px solid var(--glass-border);">
+                            <img src="${src}" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='/kinner_kailash_suite_1.webp'">
+                            <button type="button" class="remove-img-btn" data-idx="${idx}" title="Remove photo" style="position:absolute; top:2px; right:2px; background:rgba(255,0,0,0.85); color:white; border:none; border-radius:50%; width:20px; height:20px; font-size:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-weight:bold;">✕</button>
+                        </div>
+                    `;
+                }).join("");
+
+                container.querySelectorAll(".remove-img-btn").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const removeIdx = parseInt(btn.getAttribute("data-idx"));
+                        const currentVal = imagesField.value.split(",").map(i => i.trim()).filter(i => i);
+                        const updated = currentVal.filter((_, i) => i !== removeIdx);
+                        imagesField.value = updated.join(", ");
+                        updatePreviewThumbnails(updated);
+                    });
+                });
+            }
+
+            imagesField.addEventListener("input", () => {
+                const currentArr = imagesField.value.split(",").map(i => i.trim()).filter(i => i);
+                updatePreviewThumbnails(currentArr);
+            });
+
             roomImageUploader.addEventListener("change", async (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
+                const files = Array.from(e.target.files);
+                if (files.length === 0) return;
                 try {
-                    const res = await uploadImage(file);
-                    let val = imagesField.value.trim();
-                    if (val) {
-                        val += ", " + res.filename;
-                    } else {
-                        val = res.filename;
+                    let uploadedNames = [];
+                    for (const file of files) {
+                        const res = await uploadImage(file);
+                        uploadedNames.push(res.filename);
                     }
-                    imagesField.value = val;
-                    alert(`Image uploaded successfully to: ${res.filename}`);
+                    let currentArr = imagesField.value.split(",").map(i => i.trim()).filter(i => i);
+                    currentArr = [...currentArr, ...uploadedNames];
+                    imagesField.value = currentArr.join(", ");
+                    updatePreviewThumbnails(currentArr);
+                    alert(`Successfully uploaded ${uploadedNames.length} image(s)!`);
                 } catch (err) {
                     alert(`Image upload failed: ${err.message}`);
                 }
@@ -739,6 +782,7 @@ export function renderAdminDashboard(container) {
                 idField.style.opacity = "1";
                 document.getElementById("room-form-title").innerText = "Add New Sanctuary Room";
                 formArea.classList.remove("hidden");
+                updatePreviewThumbnails([]);
                 idField.focus();
             });
 
@@ -764,6 +808,8 @@ export function renderAdminDashboard(container) {
                     amenitiesField.value = r.amenities ? r.amenities.join(", ") : "";
                     imagesField.value = r.images ? r.images.join(", ") : "";
                     
+                    updatePreviewThumbnails(r.images || []);
+
                     modeField.value = "edit";
                     document.getElementById("room-form-title").innerText = `Modify ${r.name} Properties`;
                     formArea.classList.remove("hidden");

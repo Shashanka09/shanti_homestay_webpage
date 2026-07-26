@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="50%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky3)"/>
+  <!-- Pine Trees Silhouettes -->
+  <polygon points="100,500 160,280 220,500" fill="#022c22"/>
+  <polygon points="180,500 240,240 300,500" fill="#064e3b"/>
+  <polygon points="280,500 360,200 440,500" fill="#022c22"/>
+  <polygon points="400,500 480,260 560,500" fill="#047857"/>
+  <polygon points="520,500 620,180 720,500" fill="#022c22"/>
+  <!-- Snow Peaks distant background -->
+  <polygon points="0,350 200,180 400,350" fill="#f8fafc" opacity="0.4"/>
+  <polygon points="350,350 550,150 750,350" fill="#f8fafc" opacity="0.5"/>
+  <!-- Badge -->
+  <rect x="60" y="60" width="310" height="40" rx="20" fill="rgba(6,78,59,0.9)" stroke="#34d399" stroke-width="1.5"/>
+  <text x="80" y="85" fill="#34d399" font-family="sans-serif" font-size="16" font-weight="bold">Mountain View - 3 Sharing</text>
+</svg>

@@ -2,63 +2,91 @@
     "rooms": [
         {
             "id": "room-1",
-            "name": "Kailash view Triple Sharing",
-            "description": "Our signature luxury suite features hand-carved Kinnauri cedar-wood panels, a private wrap-around balcony facing the sacred Kinner Kailash peak, a cozy heated lounge, and traditional wool throws to keep you warm as the sun sets.",
+            "name": "Kailash view - 3 sharing",
+            "description": "Spacious cedar-paneled sanctuary offering direct unobstructed views of the sacred Kinner Kailash peak. Equipped with high-speed Wi-Fi, electric heating pads, and private balcony.",
             "base_price": 1800,
             "capacity": 3,
-            "bed_type": "King Size Extra-Comfort",
-            "view_type": "Kinner Kailash Range & Pine Forest",
+            "bed_type": "1 King Bed + 1 Single Daybed",
+            "view_type": "Panoramic Kinner Kailash Peak View",
             "amenities": [
                 "Private Balcony",
-                "Smart Room Heater",
-                "Complimentary Kinnauri Tea",
-                "High-speed Wi-Fi",
-                "Premium Bath Products",
-                "En-suite Bath with Geyser"
+                "Kinner Kailash View",
+                "Wi-Fi (100Mbps)",
+                "Geyser Hot Water",
+                "Electric Heater",
+                "Complimentary Kinnauri Tea"
             ],
             "images": [
-                "kinner_kailash_suite_1.webp",
-                "images/uploaded_214559b8_WhatsApp Image 2026-07-19 at 8.47.17 PM.jpeg"
+                "https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1000",
+                "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1000",
+                "https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1000",
+                "/images/kailash_suite_1.svg"
             ]
         },
         {
             "id": "room-2",
-            "name": "Deodar Forest View Room",
-            "description": "Wake up to the whisper of ancient Deodars. This room offers premium bedding, large viewing windows, clean Himalayan air, a beautiful writing desk, and a peaceful environment perfect for long stays and creative sessions.",
-            "base_price": 1000,
+            "name": "Kailash view - 2 sharing",
+            "description": "Cozy room designed for couples or duo travelers featuring large viewing windows looking onto the golden Kinner Kailash mountain range.",
+            "base_price": 1500,
             "capacity": 2,
-            "bed_type": "Queen Size Comfort",
-            "view_type": "Deodar Pine Forest & Village Valleys",
+            "bed_type": "1 Queen Size Bed",
+            "view_type": "Kinner Kailash Range & Sunset Vistas",
             "amenities": [
-                "Large View Window",
-                "Electric Heating Pad",
+                "Mountain View Window",
                 "Wi-Fi (100Mbps)",
-                "Study Desk",
-                "Geyser Hot Water",
+                "En-suite Bathroom",
+                "Electric Heating Pad",
                 "Organic Tea Station"
             ],
             "images": [
-                "deodar_view_room_1.webp"
+                "https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=1000",
+                "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1000",
+                "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1000",
+                "/images/kailash_suite_2.svg"
             ]
         },
         {
             "id": "room-3",
-            "name": "Apple Orchard Cottage",
-            "description": "A semi-detached stone and wood cottage nestled right in our organic apple orchards. Features an authentic traditional wood fire oven (tandoor) for warm evenings, an outdoor seating patio, and ample space for families.",
-            "base_price": 6000,
-            "capacity": 4,
-            "bed_type": "King Bed + Twin Daybed",
-            "view_type": "Apple Orchards & Greater Himalayas",
+            "name": "Mountain view - 3 sharing",
+            "description": "Serene mountain view accommodation surrounded by Kinnaur's ancient pine forests. Features warm wood interiors and comfortable seating.",
+            "base_price": 1600,
+            "capacity": 3,
+            "bed_type": "1 King Bed + 1 Twin Bed",
+            "view_type": "Greater Himalayas & Deodar Pine Forest",
             "amenities": [
-                "Traditional Wood Tandoor Heater",
-                "Private Orchard Patio",
+                "Forest & Mountain View",
+                "Wi-Fi (100Mbps)",
+                "Study Desk",
+                "Geyser Hot Water",
+                "Traditional Room Heater"
+            ],
+            "images": [
+                "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=1000",
+                "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=1000",
+                "https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1000",
+                "/images/mountain_view_1.svg"
+            ]
+        },
+        {
+            "id": "room-4",
+            "name": "Family room - 3 sharing",
+            "description": "Comfortable and budget-friendly family room nestled right next to our organic apple orchards, offering quiet family stay environments.",
+            "base_price": 1400,
+            "capacity": 3,
+            "bed_type": "3 Comfortable Single Beds / Family Layout",
+            "view_type": "Apple Orchards & Garden Patio",
+            "amenities": [
+                "Orchard View",
                 "Family Seating Area",
                 "Wi-Fi (100Mbps)",
                 "Modern Bathroom",
-                "Fresh Orchard Cider Welcome Drink"
+                "Fresh Orchard Welcome Drink"
             ],
             "images": [
-                "apple_orchard_cottage_1.webp"
+                "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=1000",
+                "https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=1000",
+                "https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1000",
+                "/images/family_room_1.svg"
             ]
         }
     ],
@@ -72,61 +100,9 @@
             "check_in": "2026-08-15",
             "check_out": "2026-08-20",
             "total_price": 37500,
-            "status": "cancelled",
+            "status": "confirmed",
             "special_requests": "Need high-speed Wi-Fi check, and would love a bonfire one evening.",
             "created_at": "2026-07-10T14:30:00"
-        },
-        {
-            "id": "shanti-99ce60",
-            "room_id": "room-1",
-            "guest_name": "abn",
-            "guest_email": "fgyj@gmail.com",
-            "guest_phone": "5418684685",
-            "check_in": "2026-07-15",
-            "check_out": "2026-07-28",
-            "total_price": 26000,
-            "status": "checked_in",
-            "special_requests": "",
-            "created_at": "2026-07-12T13:42:53.902645"
-        },
-        {
-            "id": "shanti-5a9b07",
-            "room_id": "room-2",
-            "guest_name": "Ankita Saha",
-            "guest_email": "fgyj@gmail.com",
-            "guest_phone": "1234789522",
-            "check_in": "2026-07-15",
-            "check_out": "2026-07-18",
-            "total_price": 13500,
-            "status": "confirmed",
-            "special_requests": "",
-            "created_at": "2026-07-12T17:12:56.195844"
-        },
-        {
-            "id": "ota-airbnb-1",
-            "room_id": "room-2",
-            "guest_name": "OTA Guest (Airbnb)",
-            "guest_email": "airbnb-guest@example.com",
-            "guest_phone": "N/A (Synced via iCal)",
-            "check_in": "2026-09-01",
-            "check_out": "2026-09-05",
-            "total_price": 18000,
-            "status": "checked_out",
-            "special_requests": "Synchronized from Airbnb iCal feed URL. Dates locked.",
-            "created_at": "2026-07-12T17:14:59.549710"
-        },
-        {
-            "id": "shanti-2bd8c2",
-            "room_id": "room-1",
-            "guest_name": "abn",
-            "guest_email": "fgyj@gmail.com",
-            "guest_phone": "1234789522",
-            "check_in": "2026-10-20",
-            "check_out": "2026-10-22",
-            "total_price": 4000,
-            "status": "confirmed",
-            "special_requests": "",
-            "created_at": "2026-07-18T20:07:55.482466"
         }
     ],
     "pricing_rules": [
@@ -217,12 +193,6 @@
     },
     "ota_sync_logs": [
         {
-            "timestamp": "2026-07-12T17:14:59.549710",
-            "channel": "iCal OTA Sync Manager",
-            "status": "Success",
-            "action": "Simulated iCal fetch. Synced availability matrices for all rooms. Imported 1 new booking (ota-airbnb-1) for Room 2 (Sept 1 - Sept 5)."
-        },
-        {
             "timestamp": "2026-07-12T08:00:00Z",
             "channel": "Booking.com",
             "status": "Success",
@@ -247,18 +217,6 @@
             "password_hash": "bba765242d264d7d1cad456c2a3b564f38d41160eb742aa4aae02d821fca9608",
             "role": "staff",
             "full_name": "Rohan Negi (Reception)"
-        },
-        {
-            "username": "negiji_manager",
-            "password_hash": "009971bd2779daff3b39c766055dcdb6a435c026f36aa218d3ec0d66b4d42f60",
-            "role": "manager",
-            "full_name": "Negi Ji (Manager)"
-        },
-        {
-            "username": "manager_535552",
-            "password_hash": "009971bd2779daff3b39c766055dcdb6a435c026f36aa218d3ec0d66b4d42f60",
-            "role": "manager",
-            "full_name": "Negi Ji (Manager)"
         }
     ],
     "ota_subscriptions": [
@@ -273,7 +231,7 @@
         {
             "id": "tpl-booking",
             "name": "Booking Confirmation",
-            "subject": "Modified Confirmation Header Title",
+            "subject": "Your Premium Sanctuary is Confirmed - Shanti Home Stay",
             "body_html": "<h2>Greetings from Kalpa, {{guest_name}}!</h2><p>Your reservation for <strong>{{room_name}}</strong> has been secured for dates <strong>{{check_in}}</strong> to <strong>{{check_out}}</strong>.</p><p>Total Paid: {{total_price}}</p><p>Warm regards,<br>Shanti Family</p>"
         },
         {

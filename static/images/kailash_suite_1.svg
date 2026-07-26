@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="60%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <linearGradient id="mountain" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="50%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#27272a"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Sky -->
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle cx="650" cy="120" r="45" fill="#fef3c7" opacity="0.9"/>
+  <!-- Mountain Peaks -->
+  <polygon points="100,320 280,120 450,320" fill="url(#mountain)"/>
+  <polygon points="280,120 320,170 280,190 230,150" fill="#ffffff" opacity="0.9"/>
+  <polygon points="300,320 520,80 720,320" fill="url(#mountain)"/>
+  <polygon points="520,80 570,140 510,160 460,110" fill="#ffffff" opacity="0.95"/>
+  <polygon points="-50,350 150,180 350,350" fill="#1e293b"/>
+  <!-- Sunset Glow -->
+  <rect y="220" width="800" height="130" fill="url(#glow)"/>
+  <!-- Cedar Wood Window Frame -->
+  <rect y="320" width="800" height="180" fill="url(#wood)"/>
+  <rect x="40" y="40" width="720" height="420" fill="none" stroke="#d97706" stroke-width="12" rx="16"/>
+  <line x1="400" y1="40" x2="400" y2="460" stroke="#78350f" stroke-width="8"/>
+  <!-- Room Interior Bed & Lamp Overlay -->
+  <rect x="80" y="360" width="300" height="100" rx="8" fill="#1e1b4b" stroke="#6366f1" stroke-width="2"/>
+  <rect x="100" y="340" width="100" height="30" rx="6" fill="#f8fafc"/>
+  <rect x="220" y="340" width="100" height="30" rx="6" fill="#f8fafc"/>
+  <!-- Title Badge -->
+  <rect x="60" y="60" width="320" height="40" rx="20" fill="rgba(15,23,42,0.85)" stroke="#00e5ff" stroke-width="1.5"/>
+  <text x="80" y="85" fill="#00e5ff" font-family="sans-serif" font-size="16" font-weight="bold">Kailash View - 3 Sharing</text>
+</svg>

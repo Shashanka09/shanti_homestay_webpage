@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="40%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="mountain2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky2)"/>
+  <circle cx="400" cy="220" r="80" fill="#fef08a" opacity="0.95"/>
+  <polygon points="50,400 250,160 450,400" fill="url(#mountain2)"/>
+  <polygon points="250,160 290,210 240,230 210,190" fill="#fff" opacity="0.9"/>
+  <polygon points="320,400 550,120 750,400" fill="url(#mountain2)"/>
+  <polygon points="550,120 600,180 540,200 500,150" fill="#fff" opacity="0.95"/>
+  <!-- Balcony Railing -->
+  <rect y="380" width="800" height="120" fill="#27272a"/>
+  <line x1="0" y1="380" x2="800" y2="380" stroke="#f59e0b" stroke-width="8"/>
+  <line x1="0" y1="440" x2="800" y2="440" stroke="#78350f" stroke-width="6"/>
+  <line x1="100" y1="380" x2="100" y2="440" stroke="#78350f" stroke-width="4"/>
+  <line x1="250" y1="380" x2="250" y2="440" stroke="#78350f" stroke-width="4"/>
+  <line x1="400" y1="380" x2="400" y2="440" stroke="#78350f" stroke-width="4"/>
+  <line x1="550" y1="380" x2="550" y2="440" stroke="#78350f" stroke-width="4"/>
+  <line x1="700" y1="380" x2="700" y2="440" stroke="#78350f" stroke-width="4"/>
+  <!-- Badge -->
+  <rect x="60" y="60" width="300" height="40" rx="20" fill="rgba(15,23,42,0.85)" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="80" y="85" fill="#fbbf24" font-family="sans-serif" font-size="16" font-weight="bold">Kailash View - 2 Sharing</text>
+</svg>
