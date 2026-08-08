@@ -235,47 +235,17 @@ function renderHome(container) {
                 <h2 class="section-title">Luxurious Guest Accommodations</h2>
             </div>
             
-            <div class="rooms-grid">
-                <!-- Featured Room 1 -->
-                <div class="glass-panel glass-panel-hover room-card">
-                    <a href="/gallery?room=room-1" class="room-image-link" style="display:block; width:100%; height:240px; position:relative; overflow:hidden; border-radius:12px 12px 0 0; text-decoration:none;">
-                        <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1000" alt="Kailash View - 3 Sharing" style="width:100%; height:100%; object-fit:cover;">
-                        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.15) 60%, transparent 100%); display:flex; align-items:flex-end; justify-content:space-between; padding:1rem;">
-                            <span style="color:white; font-size:0.85rem; font-weight:600; display:flex; align-items:center; gap:0.4rem; background:rgba(3,7,18,0.85); padding:0.4rem 0.85rem; border-radius:20px; border:1px solid var(--accent-cyan);">
-                                🖼️ View Gallery (4 photos)
-                            </span>
-                        </div>
-                        <span class="room-badge" style="z-index:6; position:absolute; top:12px; right:12px;">3 Sharing</span>
-                    </a>
-                    <div class="room-info">
-                        <h3 class="room-card-title">Kailash view - 3 sharing</h3>
-                        <p class="room-desc">Direct unobstructed views of the sacred Kinner Kailash peak with private balcony and high-speed Wi-Fi.</p>
-                        <div class="room-footer">
-                            <span class="price-amount" style="font-size:1.25rem;">₹1,800 <span style="font-size:0.8rem; font-weight:normal; color:var(--color-text-muted);">/ night</span></span>
-                            <a href="/rooms" class="btn-primary" style="padding:0.5rem 1.25rem; font-size:0.9rem;">Book Sanctuary</a>
+            <div class="rooms-grid" id="home-featured-rooms">
+                <!-- Loading skeleton -->
+                ${[1,2].map(() => `
+                    <div class="glass-panel room-card" style="opacity:0.5;">
+                        <div style="width:100%;height:240px;background:linear-gradient(135deg,rgba(255,255,255,0.04),rgba(255,255,255,0.08));border-radius:12px 12px 0 0;animation:pulse 1.4s ease-in-out infinite;"></div>
+                        <div class="room-info">
+                            <div style="height:1.2rem;background:rgba(255,255,255,0.08);border-radius:6px;margin-bottom:0.75rem;animation:pulse 1.4s ease-in-out infinite;"></div>
+                            <div style="height:0.85rem;background:rgba(255,255,255,0.05);border-radius:6px;animation:pulse 1.4s ease-in-out infinite;"></div>
                         </div>
                     </div>
-                </div>
-
-                <!-- Featured Room 2 -->
-                <div class="glass-panel glass-panel-hover room-card">
-                    <a href="/gallery?room=room-2" class="room-image-link" style="display:block; width:100%; height:240px; position:relative; overflow:hidden; border-radius:12px 12px 0 0; text-decoration:none;">
-                        <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=1000" alt="Kailash View - 2 Sharing" style="width:100%; height:100%; object-fit:cover;">
-                        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.15) 60%, transparent 100%); display:flex; align-items:flex-end; justify-content:space-between; padding:1rem;">
-                            <span style="color:white; font-size:0.85rem; font-weight:600; display:flex; align-items:center; gap:0.4rem; background:rgba(3,7,18,0.85); padding:0.4rem 0.85rem; border-radius:20px; border:1px solid var(--accent-cyan);">
-                                🖼️ View Gallery (4 photos)
-                            </span>
-                        </div>
-                        <span class="room-badge" style="z-index:6; position:absolute; top:12px; right:12px;">2 Sharing</span>
-                    </a>
-                    <div class="room-info">
-                        <h3 class="room-card-title">Kailash view - 2 sharing</h3>
-                        <p class="room-desc">Cozy couples retreat with large mountain view windows looking onto the golden Kailash peaks.</p>
-                        <div class="room-footer">
-                            <span class="price-amount" style="font-size:1.25rem;">₹1,500 <span style="font-size:0.8rem; font-weight:normal; color:var(--color-text-muted);">/ night</span></span>
-                        </div>
-                    </div>
-                </div>
+                `).join("")}
             </div>
             <div style="text-align:center; margin-top:2.5rem;">
                 <a href="/gallery" class="btn-secondary" style="display:inline-flex; align-items:center; gap:0.5rem; padding:0.8rem 2rem; font-size:1rem; border-color:var(--accent-cyan); color:var(--accent-cyan);">
@@ -327,6 +297,69 @@ function renderHome(container) {
             </div>
         </section>
     `;
+
+    // Dynamically load room cards from API so Home page always shows latest images
+    (async () => {
+        const featuredGrid = document.getElementById("home-featured-rooms");
+        if (!featuredGrid) return;
+        try {
+            const rooms = await fetchRooms();
+            if (!rooms || rooms.length === 0) return;
+
+            // Show first 2 rooms as featured cards (or all if fewer than 2)
+            const featured = rooms.slice(0, 2);
+
+            const FALLBACK = [
+                "/images/kailash_suite_1.svg",
+                "/images/kailash_suite_2.svg",
+                "/images/mountain_view_1.svg",
+                "/images/family_room_1.svg"
+            ];
+
+            function resolveImg(src, idx) {
+                if (!src) return FALLBACK[idx % FALLBACK.length];
+                if (src.startsWith("http://") || src.startsWith("https://") || src.startsWith("data:")) return src;
+                if (src.startsWith("/images/") || src.startsWith("images/")) return src.startsWith("/") ? src : "/" + src;
+                return FALLBACK[idx % FALLBACK.length];
+            }
+
+            featuredGrid.innerHTML = featured.map((room, idx) => {
+                const primaryImg = resolveImg((room.images || [])[0], idx);
+                const photoCount = (room.images || []).length || 1;
+                return `
+                    <div class="glass-panel glass-panel-hover room-card">
+                        <a href="/gallery?room=${room.id}" class="room-image-link" style="display:block; width:100%; height:240px; position:relative; overflow:hidden; border-radius:12px 12px 0 0; text-decoration:none;">
+                            <img src="${primaryImg}"
+                                 alt="${room.name}"
+                                 class="room-primary-img"
+                                 style="width:100%; height:100%; object-fit:cover;"
+                                 onerror="this.src='${FALLBACK[idx % FALLBACK.length]}'">
+                            <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.15) 60%, transparent 100%); display:flex; align-items:flex-end; padding:1rem;">
+                                <span style="color:white; font-size:0.85rem; font-weight:600; display:flex; align-items:center; gap:0.4rem; background:rgba(3,7,18,0.85); padding:0.4rem 0.85rem; border-radius:20px; border:1px solid var(--accent-cyan);">
+                                    🖼️ View Gallery (${photoCount} photos)
+                                </span>
+                            </div>
+                            <span class="room-badge" style="z-index:6; position:absolute; top:12px; right:12px;">${room.view_type || ""}</span>
+                        </a>
+                        <div class="room-info">
+                            <h3 class="room-card-title">${room.name}</h3>
+                            <p class="room-desc">${room.description || ""}</p>
+                            <div class="room-footer">
+                                <span class="price-amount" style="font-size:1.25rem;">
+                                    ₹${(room.base_price || 0).toLocaleString("en-IN")}
+                                    <span style="font-size:0.8rem; font-weight:normal; color:var(--color-text-muted);">/ night</span>
+                                </span>
+                                <a href="/rooms" class="btn-primary" style="padding:0.5rem 1.25rem; font-size:0.9rem;">Book Sanctuary</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+        } catch (err) {
+            console.warn("Home featured rooms fetch failed:", err);
+        }
+    })();
 
     // Hook up home check-in validation
     const checkin = document.getElementById("home-checkin");
